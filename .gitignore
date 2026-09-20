@@ -1,0 +1,12 @@
+# Python bytecode cache — regenerated automatically, never commit
+__pycache__/
+*.pyc
+
+# Virtual environment — machine-specific, recreated via uv
+.venv/
+
+# Data output — generated at runtime, not source code
+data/bronze/*.jsonl
+data/silver/*.jsonl
+data/gold/*.jsonl
+data/quarantine/*.jsonl
