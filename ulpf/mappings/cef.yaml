@@ -1,0 +1,35 @@
+# Which CEF field goes into which box of the standard form.
+# Left side = our schema field, right side = where it sits in the parsed CEF record.
+source_format: cef
+category: network_activity
+
+fields:
+  src_ip: extensions.src
+  src_port: extensions.spt
+  dst_ip: extensions.dst
+  dst_port: extensions.dpt
+  protocol: extensions.proto
+  user: extensions.suser
+  hostname: extensions.dvchost
+  action: extensions.act
+  time: extensions.rt
+  message: name
+  activity: signature_id
+  device_vendor: device_vendor
+  device_product: device_product
+
+# CEF severity is 0-10, our schema uses 1-5, so this table converts it.
+# (CEF: 0-3 low, 4-6 medium, 7-8 high, 9-10 very high)
+severity_field: severity
+severity_map:
+  "0": 2
+  "1": 2
+  "2": 2
+  "3": 2
+  "4": 3
+  "5": 3
+  "6": 3
+  "7": 4
+  "8": 4
+  "9": 5
+  "10": 5
