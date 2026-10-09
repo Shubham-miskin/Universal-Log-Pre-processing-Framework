@@ -1,0 +1,21 @@
+source_format: syslog
+category: system
+
+fields:
+  time: timestamp
+  hostname: hostname
+  message: message
+  activity: app_name
+
+# Syslog severity runs the opposite way: 0 is worst, 7 is debug.
+# This table flips it onto our scale (1 info ... 6 fatal).
+severity_field: severity
+severity_map:
+  "0": 6
+  "1": 5
+  "2": 5
+  "3": 4
+  "4": 3
+  "5": 2
+  "6": 1
+  "7": 1

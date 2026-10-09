@@ -32,10 +32,11 @@ def load_mapping(source_format: str) -> dict:
         return yaml.safe_load(f)
 
 
-def normalize(parsed: dict, source_name: str) -> NormalizedEvent:
-    """Convert one parsed record into a NormalizedEvent."""
+def normalize(parsed: dict, source_name: str, mapping_name: str | None = None) -> NormalizedEvent:
+    """Convert one parsed record into a NormalizedEvent.
+    mapping_name: which YAML file to use; defaults to the record's format."""
     fmt = parsed["format"]
-    mapping = load_mapping(fmt)
+    mapping = load_mapping(mapping_name or fmt)
     flat = _flatten(parsed)
 
     values = {}
@@ -65,16 +66,3 @@ def normalize(parsed: dict, source_name: str) -> NormalizedEvent:
         **values,
     )
 
-
-if __name__ == "__main__":
-    from ulpf.parsers.native.cef_parser import parse_cef
-
-    line = "CEF:0|Cisco|ASA|9.1|401|Firewall deny|5|src=10.0.0.5 dst=8.8.8.8 spt=1234 dpt=53 proto=UDP act=denied"
-    event = normalize(parse_cef(line, "test-id-10"), source_name="fw01")
-    print(event.model_dump_json(indent=2, exclude_none=True))
-
-    # A format with no mapping file should fail clearly
-    try:
-        normalize({"bronze_id": "x", "format": "foo"}, "src")
-    except ValueError as e:
-        print("Correctly rejected:", e)

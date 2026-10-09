@@ -1,0 +1,28 @@
+source_format: leef
+category: network_activity
+
+fields:
+  src_ip: extensions.src
+  src_port: extensions.srcPort
+  dst_ip: extensions.dst
+  dst_port: extensions.dstPort
+  protocol: extensions.proto
+  user: extensions.usrName
+  time: extensions.devTime
+  activity: event_id
+  device_vendor: device_vendor
+  device_product: device_product
+
+# LEEF severity (1-10) uses the same conversion as CEF
+severity_field: extensions.sev
+severity_map:
+  "1": 2
+  "2": 2
+  "3": 2
+  "4": 3
+  "5": 3
+  "6": 3
+  "7": 4
+  "8": 4
+  "9": 5
+  "10": 5

@@ -1,0 +1,7 @@
+# Drain3 output has no fixed fields, so we keep just the message.
+# The template and parameters land in "unmapped" automatically.
+source_format: unknown
+category: other
+
+fields:
+  message: message
