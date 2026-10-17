@@ -16,4 +16,5 @@ sources:
     format: csv
     mapping: csv_firewall
   sensor-feed:
-    format: json    # no mapping yet: its events will wait in quarantine
+    format: json
+    mapping: json_sensor
