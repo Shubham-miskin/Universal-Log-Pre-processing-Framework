@@ -56,9 +56,12 @@ def process_record(
     # 1. Decide the format (the source's declared format, else the classifier)
     fmt = forced_format or classify(raw_line)["format"]
 
-    # 2. Parse
+    # 2. Parse (known formats use their own parser; unknown ones go to Drain3 with this source's settings)
     try:
-        parsed = PARSERS.get(fmt, parse_drain3)(raw_line, bronze_id)
+        if fmt in PARSERS:
+            parsed = PARSERS[fmt](raw_line, bronze_id)
+        else:
+            parsed = parse_drain3(raw_line, bronze_id, source_name, config.get("header_regex"))
         if parsed.get("syslog_variant") == "unrecognized":
             raise ValueError("Syslog line matched neither RFC 5424 nor RFC 3164")
     except Exception as e:
@@ -96,19 +99,3 @@ def process_line(
     return result
 
 
-if __name__ == "__main__":
-    # (line, source name). Settings now come from sources.yaml, not from this test.
-    samples = [
-        ("CEF:0|Cisco|ASA|9.1|401|Firewall deny|5|src=10.0.0.5 dst=8.8.8.8", "edge-firewall"),
-        ("LEEF:2.0|Juniper|Firewall|1.0|401|src=10.0.0.5\tdst=8.8.8.8", "vpn-gateway"),
-        ('{"event": "login_failed", "user": {"name": "admin"}, "ip": "10.0.0.5"}', "auth-app"),
-        ("<134>1 2026-09-20T14:32:07Z fw01 sshd 4521 ID47 Failed password for root", "linux-syslog"),
-        ("<LogEntry><Event>oops</LogEntry>", "legacy-xml"),   # not in sources.yaml -> classifier -> bad XML
-        ("Disk usage at 91 percent on node7", "misc-app"),     # not in sources.yaml -> classifier -> Drain3
-        ("2026-09-20,fw01,login_failed,10.0.0.5", "csv-source"),
-        ('{"temperature": 41}', "sensor-feed"),                # JSON source with no mapping yet -> quarantine
-    ]
-    for line, source in samples:
-        r = process_line(line, source_name=source)
-        extra = f" ({r['stage']}: {r['reason'][:45]})" if r["status"] == "quarantined" else ""
-        print(f"{r['status']:12} | {r['format']:8} | {source:13} | {line[:30]!r}{extra}")
