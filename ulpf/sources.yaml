@@ -1,0 +1,20 @@
+# One entry per log source. A source that isn't listed here falls back
+# to the classifier and the default mapping for whatever format it finds.
+#   format:  always use this parser (skips the classifier)
+#   mapping: which file in ulpf/mappings/ to use (default: the format's own)
+sources:
+  edge-firewall:
+    format: cef
+  vpn-gateway:
+    format: leef
+  auth-app:
+    format: json
+    mapping: json_app_auth
+  linux-syslog:
+    format: syslog
+  csv-source:
+    format: csv
+    mapping: csv_firewall
+  sensor-feed:
+    format: json
+    mapping: json_sensor

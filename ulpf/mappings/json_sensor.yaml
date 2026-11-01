@@ -1,0 +1,4 @@
+# The sensor feed has no standard fields yet, so every value is kept in "unmapped".
+source_format: json
+category: other
+fields: {}

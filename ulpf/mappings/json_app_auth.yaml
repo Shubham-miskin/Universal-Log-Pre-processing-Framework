@@ -1,0 +1,8 @@
+# Mapping for one specific JSON source: a login/authentication app.
+source_format: json
+category: authentication
+
+fields:
+  user: fields.user.name
+  src_ip: fields.ip
+  activity: fields.event

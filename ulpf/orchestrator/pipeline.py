@@ -1,10 +1,14 @@
 """
-Pipeline runner: takes one raw log line through
-Bronze -> classify -> parse (native or Drain3), and sends failures to quarantine.
-Normalization, enrichment and the Silver/Gold writes get added after this.
+Pipeline runner: raw line -> Bronze -> classify -> parse -> normalize -> enrich -> Silver + Gold.
+A failure at any stage goes to quarantine with the stage and reason.
+Per-source settings (format, mapping) come from ulpf/sources.yaml.
 """
 from ulpf.bronze.writer import write_bronze_event
 from ulpf.classifier.format_detector import classify
+from ulpf.enrich.enricher import enrich
+from ulpf.gold.writer import write_gold_record
+from ulpf.normalize.mapper import normalize
+from ulpf.orchestrator.sources import get_source_config
 from ulpf.parsers.drain3_parser import parse_drain3
 from ulpf.parsers.native.cef_parser import parse_cef
 from ulpf.parsers.native.csv_parser import parse_csv
@@ -13,6 +17,7 @@ from ulpf.parsers.native.leef_parser import parse_leef
 from ulpf.parsers.native.syslog_parser import parse_syslog
 from ulpf.parsers.native.xml_parser import parse_xml
 from ulpf.quarantine.writer import write_quarantine_event
+from ulpf.silver.writer import write_silver_event
 
 # Format name -> parser function. Anything not listed (i.e. "unknown") goes to Drain3.
 PARSERS = {
@@ -25,28 +30,72 @@ PARSERS = {
 }
 
 
-def process_line(raw_line: str, source_name: str, forced_format: str | None = None) -> dict:
-    """
-    Run one raw log line through the pipeline and report what happened.
-    forced_format: skip the classifier when a source's config already declares its format.
-    """
-    # 1. Bronze first: the raw event is saved before anything can go wrong
-    bronze_id = write_bronze_event(raw_line, source_name)["bronze_id"]
+def _failed(fmt: str, stage: str, reason: str) -> dict:
+    """Build the result for an event that failed at some stage."""
+    return {"status": "quarantined", "format": fmt, "stage": stage, "reason": reason}
 
-    # 2. Decide the format (classifier, unless the source declares it)
+
+def process_record(
+    bronze_id: str,
+    raw_line: str,
+    source_name: str,
+    forced_format: str | None = None,
+    mapping_name: str | None = None,
+) -> dict:
+    """
+    Run an event that is already stored in Bronze through
+    classify -> parse -> normalize -> enrich -> Silver + Gold.
+    On failure it returns a "quarantined" result but does NOT write to quarantine:
+    process_line saves new failures, while reprocess avoids creating duplicates.
+    Settings passed in directly override sources.yaml.
+    """
+    config = get_source_config(source_name)
+    forced_format = forced_format or config.get("format")
+    mapping_name = mapping_name or config.get("mapping")
+
+    # 1. Decide the format (the source's declared format, else the classifier)
     fmt = forced_format or classify(raw_line)["format"]
 
-    # 3. Parse with the matching native parser, or Drain3 for unknown formats
-    parser = PARSERS.get(fmt, parse_drain3)
+    # 2. Parse (known formats use their own parser; unknown ones go to Drain3 with this source's settings)
     try:
-        parsed = parser(raw_line, bronze_id)
-        # A syslog line that matched neither RFC pattern counts as a failure
+        if fmt in PARSERS:
+            parsed = PARSERS[fmt](raw_line, bronze_id)
+        else:
+            parsed = parse_drain3(raw_line, bronze_id, source_name, config.get("header_regex"))
         if parsed.get("syslog_variant") == "unrecognized":
             raise ValueError("Syslog line matched neither RFC 5424 nor RFC 3164")
     except Exception as e:
-        # Any failure goes to quarantine with its reason; the event is never dropped
-        write_quarantine_event(bronze_id, raw_line, "parser", str(e))
-        return {"status": "quarantined", "format": fmt, "bronze_id": bronze_id, "reason": str(e)}
+        return _failed(fmt, "parser", str(e))
 
-    return {"status": "parsed", "format": fmt, "bronze_id": bronze_id, "record": parsed}
+    # 3. Normalize (a missing mapping file or an invalid value fails here)
+    try:
+        event = normalize(parsed, source_name, mapping_name)
+    except Exception as e:
+        return _failed(fmt, "normalizer", str(e))
+
+    # 4. Enrich BEFORE writing anything, so Silver and Gold always hold the same events
+    try:
+        gold_record = enrich(event)
+    except Exception as e:
+        return _failed(fmt, "enricher", str(e))
+
+    # 5. Silver (normalized) and Gold (normalized + enrichment)
+    write_silver_event(event)
+    write_gold_record(gold_record)
+    return {"status": "normalized", "format": fmt, "event": event}
+
+
+def process_line(
+    raw_line: str,
+    source_name: str,
+    forced_format: str | None = None,
+    mapping_name: str | None = None,
+) -> dict:
+    """Save the raw line to Bronze first, then process it; new failures go to quarantine."""
+    bronze_id = write_bronze_event(raw_line, source_name)["bronze_id"]
+    result = process_record(bronze_id, raw_line, source_name, forced_format, mapping_name)
+    if result["status"] == "quarantined":
+        write_quarantine_event(bronze_id, raw_line, result["stage"], result["reason"], source_name)
+    return result
+
 

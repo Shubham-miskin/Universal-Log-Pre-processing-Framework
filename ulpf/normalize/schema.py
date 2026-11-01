@@ -1,0 +1,40 @@
+"""
+Unified event schema (Silver layer).
+A flat subset of OCSF-style fields: every source, whatever its original
+format, gets mapped into this one shape. Anything we can't map goes in `unmapped`
+so no information from the parsed record is lost.
+"""
+from pydantic import BaseModel, Field, ValidationError
+
+SCHEMA_VERSION = "0.1"
+
+
+class NormalizedEvent(BaseModel):
+    # Traceability: where this event came from
+    bronze_id: str
+    source_name: str
+    source_format: str  # cef, leef, json, syslog, csv, xml, unknown
+    schema_version: str = SCHEMA_VERSION
+
+    # What happened
+    time: str | None = None
+    category: str = "other"  # network_activity, authentication, system, other
+    activity: str | None = None
+    severity_id: int = Field(default=0, ge=0, le=6)  # 0 unknown, 1 info ... 5 critical, 6 fatal
+    action: str | None = None  # allowed, denied, ...
+    message: str | None = None
+
+    # Who and where
+    src_ip: str | None = None
+    src_port: int | None = Field(default=None, ge=0, le=65535)
+    dst_ip: str | None = None
+    dst_port: int | None = Field(default=None, ge=0, le=65535)
+    protocol: str | None = None
+    user: str | None = None
+    hostname: str | None = None
+    device_vendor: str | None = None
+    device_product: str | None = None
+
+    # Every source field we didn't map, kept as-is
+    unmapped: dict = Field(default_factory=dict)
+

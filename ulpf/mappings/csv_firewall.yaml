@@ -1,0 +1,9 @@
+# One specific CSV source: timestamp, host, event, source IP.
+source_format: csv
+category: network_activity
+
+fields:
+  time: fields.col_0
+  hostname: fields.col_1
+  activity: fields.col_2
+  src_ip: fields.col_3

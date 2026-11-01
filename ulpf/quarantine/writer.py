@@ -11,7 +11,7 @@ QUARANTINE_DIR = Path("data/quarantine")
 QUARANTINE_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def write_quarantine_event(bronze_id: str, raw_payload: str, stage: str, reason: str) -> dict:
+def write_quarantine_event(bronze_id: str, raw_payload: str, stage: str, reason: str, source_name: str) -> dict:
     """
     Store a failed event with enough context to investigate or retry later.
 
@@ -25,6 +25,7 @@ def write_quarantine_event(bronze_id: str, raw_payload: str, stage: str, reason:
     record = {
         "quarantine_id": str(uuid.uuid4()),
         "bronze_id": bronze_id,
+        "source_name": source_name,
         "stage": stage,
         "reason": reason,
         "retry_count": 0,
