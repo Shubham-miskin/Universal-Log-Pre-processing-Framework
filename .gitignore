@@ -11,3 +11,4 @@ data/silver/*.jsonl
 data/gold/*.jsonl
 data/quarantine/*.jsonl
 data/loghub/
+data/profiles/
