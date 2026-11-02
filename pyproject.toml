@@ -10,6 +10,7 @@ dependencies = [
     "defusedxml>=0.7.1",
     "drain3==0.9.11",
     "geoip2==4.8.0",
+    "pyarrow>=26.0.0",
     "pydantic==2.9.2",
     "pyyaml==6.0.2",
 ]
