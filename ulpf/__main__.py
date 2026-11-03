@@ -3,7 +3,6 @@ One entry point for everything ULPF can do:  python -m ulpf <command> [options]
 
   ingest     send a log file or folder through the pipeline
   reprocess  retry quarantined events (after fixing a mapping or source setting)
-  export     write Bronze/Silver/Gold as Parquet files
   learn      learn how to read an unknown-format log source from sample lines
 
 Each command takes its own options; add --help after the command to see them.
@@ -15,7 +14,6 @@ import sys
 COMMANDS = {
     "ingest": "ulpf.ingestion.file_ingest",
     "reprocess": "ulpf.orchestrator.reprocess",
-    "export": "ulpf.sinks.parquet_export",
     "learn": "ulpf.parsers.unknown_profile",
 }
 

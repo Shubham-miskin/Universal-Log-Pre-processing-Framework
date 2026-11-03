@@ -33,7 +33,6 @@ The main commands are:
 ingest     Process a log file or folder
 learn      Learn a profile for an unknown log source
 reprocess  Retry quarantined events
-export     Convert JSONL output to Parquet
 ```
 
 ## Processing flow
@@ -151,8 +150,7 @@ data/
 ├── silver/       Normalized events
 ├── gold/         Normalized events plus enrichment
 ├── quarantine/   Failed events and retry records
-├── profiles/     Learned unknown-source profiles
-└── parquet/      Exported Parquet files
+└── profiles/     Learned unknown-source profiles
 ```
 
 Enrichment currently includes IP scope classification, optional GeoIP country
@@ -170,35 +168,6 @@ uv run python -m ulpf reprocess
 Successful retries are written to Silver and Gold using the original `bronze_id`
 and recorded in `data\quarantine\resolved.jsonl`. Events that still fail remain
 available for a later retry.
-
-## Export to Parquet
-
-Export all available Bronze, Silver, and Gold day files:
-
-```powershell
-uv run python -m ulpf export
-```
-
-Export one layer:
-
-```powershell
-uv run python -m ulpf export --layer silver
-```
-
-Export only one UTC date:
-
-```powershell
-uv run python -m ulpf export --date 2026-11-03
-```
-
-Parquet files are written using Hive-style folders:
-
-```text
-data\parquet\silver\date=2026-11-03\events.parquet
-```
-
-The exporter uses Snappy compression, writes in batches, validates row counts,
-and replaces the output file only after a successful conversion.
 
 ## Run the benchmark
 
@@ -235,7 +204,7 @@ uv run python -m unittest discover -s tests -v
 ```
 
 The tests cover classification, JSON parsing, unknown-log profile behavior,
-normalization, pipeline output, quarantine handling, and Parquet export.
+normalization, pipeline output, and quarantine handling.
 
 Compile all Python sources and tests:
 
@@ -263,12 +232,6 @@ Process a log file:
 docker compose run --rm ulpf ingest `
   --path data/loghub/Linux_2k.log `
   --source linux-compose
-```
-
-Export generated output:
-
-```powershell
-docker compose run --rm ulpf export
 ```
 
 The Compose service mounts the host `data` directory and configuration files into
@@ -301,6 +264,5 @@ ulpf/
 ├── orchestrator/ Pipeline and quarantine reprocessing
 ├── parsers/      Native parsers and Drain3 unknown-log handling
 ├── quarantine/   Failed event writer
-├── silver/       Normalized event writer
-└── sinks/        Parquet export
+└── silver/       Normalized event writer
 ```

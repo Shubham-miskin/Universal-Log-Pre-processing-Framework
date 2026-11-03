@@ -12,4 +12,3 @@ data/gold/*.jsonl
 data/quarantine/*.jsonl
 data/loghub/
 data/profiles/
-data/parquet/

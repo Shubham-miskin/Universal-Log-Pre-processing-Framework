@@ -4,7 +4,6 @@
 #
 # Example:
 #   docker compose run --rm ulpf ingest --path data/loghub/Linux_2k.log --source linux-compose
-#   docker compose run --rm ulpf export
 services:
   ulpf:
     build: .
