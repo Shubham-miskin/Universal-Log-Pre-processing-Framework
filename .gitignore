@@ -6,9 +6,9 @@ __pycache__/
 .venv/
 
 # Data output — generated at runtime, not source code
-data/bronze/*.jsonl
-data/silver/*.jsonl
-data/gold/*.jsonl
+data/events/*.jsonl
+data/quarantine/*.jsonl
 data/quarantine/*.jsonl
 data/loghub/
 data/profiles/
+data/runs/

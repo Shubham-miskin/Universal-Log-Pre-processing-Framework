@@ -1,0 +1,14 @@
+"""State shared by parsers while processing one input file."""
+from dataclasses import dataclass, field
+
+
+@dataclass
+class ParseContext:
+    source_name: str
+    format: str | None = None
+    parser_name: str | None = None
+    fields: list[str] = field(default_factory=list)
+    types: list[str] = field(default_factory=list)
+    delimiter: str | None = None
+    warnings: list[str] = field(default_factory=list)
+    sample_lines: int = 0

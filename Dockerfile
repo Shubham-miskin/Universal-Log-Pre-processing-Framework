@@ -18,7 +18,7 @@ COPY ulpf ./ulpf
 
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 
-# Logs in, Bronze/Silver/Gold/Parquet out. Always mount a host folder here (see docker-compose.yml)
+# Logs in, events/quarantine out. Always mount a host folder here (see docker-compose.yml)
 VOLUME ["/app/data"]
 
 ENTRYPOINT ["python", "-m", "ulpf"]

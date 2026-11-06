@@ -14,7 +14,7 @@ KNOWN_FORMATS = ["syslog", "cef", "leef", "json", "csv", "xml"]
 def _check_cef(raw_line: str) -> float:
     
     # CEF always starts with 'CEF:<version>|' — a very distinctive marker.
-    if re.match(r"^CEF:\d+\|", raw_line.strip()):
+    if re.match(r"^(?:<\d{1,3}>\s*)?CEF:\d+\|", raw_line.strip()):
         return 0.98
     return 0.0
 

@@ -16,7 +16,7 @@ def write_quarantine_event(bronze_id: str, raw_payload: str, stage: str, reason:
     Store a failed event with enough context to investigate or retry later.
 
     Args:
-        bronze_id: link back to the raw event in Bronze.
+        bronze_id: stable event ID shared with a retry or successful event.
         raw_payload: the original raw text.
         stage: where it failed, e.g. "classifier", "parser", "normalizer".
         reason: human-readable failure reason (e.g. the parser's error message).
@@ -33,10 +33,9 @@ def write_quarantine_event(bronze_id: str, raw_payload: str, stage: str, reason:
         "raw_payload": raw_payload,
     }
 
-    # Same append-only, one-file-per-day pattern as the Bronze layer
+    # Same append-only, one-file-per-day pattern as the events output
     day_file = QUARANTINE_DIR / f"{now:%Y-%m-%d}.jsonl"
     with open(day_file, "a", encoding="utf-8") as f:
         f.write(json.dumps(record) + "\n")
 
     return record
-

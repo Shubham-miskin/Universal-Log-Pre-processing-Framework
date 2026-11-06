@@ -3,6 +3,7 @@ CEF (Common Event Format) native parser.
 Extracts structured fields from a raw CEF log line — vendor, product,
 severity, and the pipe/key-value extension fields — ready for normalization.
 """
+import re
 
 # CEF's header always has exactly these 7 pipe-separated fields, in this order,before the extension (key=value) section begins.
 CEF_HEADER_FIELDS = [
@@ -19,6 +20,8 @@ from ulpf.parsers.native._shared import split_unescaped
 
 def parse_cef(raw_line: str, bronze_id: str) -> dict:
     line = raw_line.strip()
+
+    line = re.sub(r"^<\d{1,3}>\s*", "", line)
 
     # Remove the leading "CEF:" tag before splitting on pipes
     if line.startswith("CEF:"):

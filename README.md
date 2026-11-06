@@ -1,8 +1,7 @@
 # Universal Log Pre-processing Framework
 
 ULPF is a Python framework for ingesting logs, parsing multiple formats, normalizing
-events into one schema, enriching them, and writing Bronze, Silver, Gold, and
-Quarantine outputs.
+events into one schema, enriching them, and writing one lossless event output.
 
 ## Requirements
 
@@ -41,12 +40,12 @@ Each non-empty input line follows this flow:
 
 ```text
 Input line
-  -> Bronze (raw event)
+  -> event ID and raw payload
   -> format configuration or automatic classification
   -> native parser or Drain3 fallback
   -> normalized Pydantic event
   -> enrichment
-  -> Silver and Gold
+  -> events (normalized + enriched)
 ```
 
 If parsing, normalization, or enrichment fails, the raw event is also written to
@@ -57,6 +56,9 @@ Supported native formats:
 - CEF
 - LEEF
 - JSON
+- Zeek tab-separated logs with `#fields` and `#types` headers
+- whitespace-separated key-value logs such as FortiGate
+- previously unknown header-based TSV, CSV, and pipe-delimited records
 - Syslog RFC 5424 and RFC 3164
 - CSV
 - XML
@@ -64,6 +66,17 @@ Supported native formats:
 Unknown formats are processed by Drain3. The parser keeps the original header and
 message separately and uses a per-source Drain3 miner. Profiles can be learned from
 sample lines when a source has an unfamiliar header.
+
+Drain3 is a fallback for genuinely unstructured lines. Structured Zeek records are
+parsed from their headers and key-value records are parsed from their assignments
+before any fallback is considered. Header-based delimited records are also inferred
+when their delimiter and column structure are stable.
+
+JSON sources without a source-specific mapping use the generic
+[`ulpf/mappings/json.yaml`](ulpf/mappings/json.yaml). Their fields are accepted and
+preserved under `unmapped`; source-specific mappings are optional improvements that
+promote important fields such as IP addresses, users, and actions into the common
+schema.
 
 ## Ingest a log file
 
@@ -93,15 +106,90 @@ The ingestion summary reports:
 - Normalized and quarantined counts
 - Detected formats
 - Common quarantine reasons
+- Duplicate records skipped when `--deduplicate` is enabled
 - Processing time and lines per second
+- Input bytes, run ID, and output files
 
 Important behavior:
 
-- Bronze is append-only; ingesting the same file twice writes duplicate input
-  events with new IDs.
+- Ingesting the same file twice writes new event records with new IDs.
 - One input line is one event. Multi-line events such as stack traces are not
   joined.
 - Invalid UTF-8 bytes are replaced while reading.
+
+Input reliability options:
+
+```powershell
+uv run python -m ulpf ingest `
+  --path path\to\logs `
+  --max-line-length 16777216 `
+  --deduplicate `
+  --checkpoint data\checkpoints\run.json
+```
+
+`.log`, `.txt`, and `.gz` files are supported. Oversized non-blank lines are
+truncated to the configured limit and quarantined with an explicit reason.
+Duplicate detection is opt-in and applies within each file; the default remains
+append-only for backward compatibility. Checkpoints are validated against the
+input path, size, modification time, and source name, and removed after
+successful completion.
+
+Use `--dedup-index` to persist duplicate fingerprints across separate runs.
+Use `--output-max-records` or `--output-max-bytes` to rotate event JSONL files.
+When `--manifest-dir` is supplied, ULPF writes an atomic JSON run manifest with
+the input identity and processing summary.
+
+Run manifests use `completed` for successful ingestion, `failed` when an input,
+parser, or output error is raised, and `interrupted` when ingestion is stopped
+with Ctrl+C. Failed and interrupted runs retain the original error and, when
+checkpointing is enabled, the checkpoint path and last saved line so the run
+can be investigated or resumed.
+
+For automation, enable machine-readable metrics:
+
+```powershell
+uv run python -m ulpf ingest `
+  --path path\to\logs `
+  --metrics-dir data\metrics
+```
+
+ULPF writes one atomic JSON document per input file. It includes the run status,
+input size, record counts, parser and format distributions, quality statuses,
+common-field counts, quarantine reasons, throughput, and output files. Metrics
+are opt-in; the existing console summary and event output are unchanged.
+
+To organize event output by source and UTC date, opt in to partitioning:
+
+```powershell
+uv run python -m ulpf ingest `
+  --path path\to\logs `
+  --partition-output
+```
+
+Partitioned output uses:
+
+```text
+data/events/source=<source>/date=<YYYY-MM-DD>/
+```
+
+Without `--partition-output`, events continue to use the existing flat daily
+JSONL layout.
+
+Retention and disk checks are opt-in:
+
+```powershell
+uv run python -m ulpf ingest `
+  --path path\to\logs `
+  --retention-days 30 `
+  --min-free-bytes 1073741824
+```
+
+`--retention-days` removes files older than the specified age from configured
+ULPF artifact directories (events, quarantine, manifests, metrics, and the
+configured checkpoint directory). It never removes input files or follows
+symlinks. `--min-free-bytes` checks the filesystem containing the input before
+processing and fails clearly when free space is below the threshold. Both
+options are disabled by default.
 
 ## Learn an unknown source profile
 
@@ -140,21 +228,31 @@ sources:
 Sources not listed in the file use automatic format classification and the default
 mapping for the detected format.
 
-## Output layers
+## Output
 
-Runtime output is written as one UTC-date JSONL file per layer:
+Each successful event is written once as a UTC-date JSONL file:
 
 ```text
 data/
-├── bronze/       Raw input plus source metadata
-├── silver/       Normalized events
-├── gold/         Normalized events plus enrichment
+├── events/       Original payload + normalized fields + enrichment
 ├── quarantine/   Failed events and retry records
-└── profiles/     Learned unknown-source profiles
+└── profiles/    Learned unknown-source profiles
 ```
 
+The `events` record contains the original `raw_payload`, normalized common fields,
+unmapped source fields, and enrichment. This avoids duplicate intermediate copies while preserving the original event for
+audit and reprocessing.
 Enrichment currently includes IP scope classification, optional GeoIP country
 lookup, severity labels, and keyword-based MITRE ATT&CK tags.
+
+Each event also records `parser_name`, `parser_confidence`, `quality_status`, and
+`parser_evidence`, and `record_type`. Quality statuses include `normalized` for semantic events,
+`control` for source metadata such as Zeek `#close`, `parsed_unmapped` for Drain3
+fallback records, and `quarantined` for failures.
+
+File ingestion uses a buffered event writer so large inputs do not reopen the output
+file for every record. Direct `process_line` callers can continue using the
+backward-compatible single-record writer.
 
 ## Reprocess quarantined events
 
@@ -162,12 +260,12 @@ After correcting a source configuration or adding a mapping, retry unresolved
 quarantine records:
 
 ```powershell
-uv run python -m ulpf reprocess
+uv run python -m ulpf reprocess --max-retries 3
 ```
 
-Successful retries are written to Silver and Gold using the original `bronze_id`
-and recorded in `data\quarantine\resolved.jsonl`. Events that still fail remain
-available for a later retry.
+Successful retries are written to `events` using the original event ID and
+recorded in `data\quarantine\resolved.jsonl`. Events that still fail remain
+available for later retries until the retry limit is reached.
 
 ## Run the benchmark
 
@@ -254,15 +352,13 @@ docker compose stop
 
 ```text
 ulpf/
-├── bronze/       Raw event writer
 ├── classifier/   Format detection
 ├── enrich/       GeoIP, IP scope, and MITRE enrichment
-├── gold/         Enriched event writer
+├── events/       Final lossless event writer
 ├── ingestion/    File and folder ingestion
 ├── mappings/     YAML normalization mappings
 ├── normalize/    Common event schema and mapper
 ├── orchestrator/ Pipeline and quarantine reprocessing
 ├── parsers/      Native parsers and Drain3 unknown-log handling
-├── quarantine/   Failed event writer
-└── silver/       Normalized event writer
+└── quarantine/   Failed event writer
 ```

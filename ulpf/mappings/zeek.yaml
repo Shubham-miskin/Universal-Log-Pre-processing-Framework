@@ -1,0 +1,10 @@
+source_format: zeek
+category: network_activity
+
+fields:
+  time: fields.ts
+  src_ip: fields.id.orig_h
+  src_port: fields.id.orig_p
+  dst_ip: fields.id.resp_h
+  dst_port: fields.id.resp_p
+  protocol: fields.proto
