@@ -496,6 +496,43 @@ class PipelineIntegrationTests(unittest.TestCase):
             self.assertEqual(metric["normalized"], summary["normalized"])
             self.assertEqual(metric["quarantined"], summary["quarantined"])
 
+    def test_summary_separates_accepted_from_semantically_normalized(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            unmapped_input = root / "unknown.jsonl"
+            unmapped_input.write_text('{"vendor_event_code":"A7"}\n', encoding="utf-8")
+            mapped_input = root / "auth.jsonl"
+            mapped_input.write_text(
+                '{"event":"login_failed","user":{"name":"admin"},"ip":"10.0.0.5"}\n',
+                encoding="utf-8",
+            )
+            events_dir = root / "events"
+            quarantine_dir = root / "quarantine"
+            metrics_dir = root / "metrics"
+            events_dir.mkdir()
+            quarantine_dir.mkdir()
+
+            with patch.object(events_writer, "EVENTS_DIR", events_dir), patch.object(
+                quarantine_writer, "QUARANTINE_DIR", quarantine_dir
+            ):
+                from ulpf.ingestion.file_ingest import ingest_file
+
+                unmapped = ingest_file(
+                    unmapped_input,
+                    "unknown-json",
+                    metrics_dir=metrics_dir,
+                )
+                mapped = ingest_file(mapped_input, "auth-app")
+
+            self.assertEqual(unmapped["normalized"], 1)
+            self.assertEqual(unmapped["accepted"], 1)
+            self.assertEqual(unmapped["semantically_normalized"], 0)
+            self.assertEqual(unmapped["quality_statuses"], {"parsed_unmapped": 1})
+            self.assertEqual(mapped["accepted"], 1)
+            self.assertEqual(mapped["semantically_normalized"], 1)
+            metric = json.loads(next(metrics_dir.glob("*.json")).read_text(encoding="utf-8"))
+            self.assertEqual(metric["semantically_normalized"], 0)
+
     def test_large_file_processes_without_quarantine(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -563,6 +600,33 @@ class PipelineIntegrationTests(unittest.TestCase):
             self.assertEqual(summary["normalized"], 1)
             self.assertEqual(summary["duplicates"], 1)
 
+    def test_dedup_index_does_not_enable_deduplication_by_itself(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "sample.log"
+            input_path.write_text('{"event":"same"}\n', encoding="utf-8")
+            events_dir = root / "events"
+            quarantine_dir = root / "quarantine"
+            events_dir.mkdir()
+            quarantine_dir.mkdir()
+            dedup_index = root / "dedup.sqlite"
+
+            with patch.object(events_writer, "EVENTS_DIR", events_dir), patch.object(
+                quarantine_writer, "QUARANTINE_DIR", quarantine_dir
+            ):
+                from ulpf.ingestion.file_ingest import ingest_file
+
+                ingest_file(input_path, "sample", dedup_index_path=dedup_index)
+                summary = ingest_file(
+                    input_path,
+                    "sample",
+                    deduplicate=True,
+                    dedup_index_path=dedup_index,
+                )
+
+            self.assertEqual(summary["normalized"], 1)
+            self.assertEqual(summary["duplicates"], 0)
+
     def test_persistent_deduplication_survives_runs(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -585,6 +649,53 @@ class PipelineIntegrationTests(unittest.TestCase):
             self.assertEqual(first["normalized"], 1)
             self.assertEqual(second["normalized"], 0)
             self.assertEqual(second["duplicates"], 1)
+
+    def test_persistent_dedup_does_not_skip_interrupted_line_on_resume(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "sample.log"
+            input_path.write_text('{"event":"retry-me"}\n', encoding="utf-8")
+            checkpoint = root / "checkpoint.json"
+            dedup_index = root / "dedup.sqlite"
+            events_dir = root / "events"
+            quarantine_dir = root / "quarantine"
+            events_dir.mkdir()
+            quarantine_dir.mkdir()
+
+            from ulpf.ingestion.file_ingest import ingest_file
+
+            with patch.object(events_writer, "EVENTS_DIR", events_dir), patch.object(
+                quarantine_writer, "QUARANTINE_DIR", quarantine_dir
+            ):
+                with patch(
+                    "ulpf.ingestion.file_ingest.process_line",
+                    side_effect=KeyboardInterrupt,
+                ):
+                    with self.assertRaises(KeyboardInterrupt):
+                        ingest_file(
+                            input_path,
+                            "sample",
+                            deduplicate=True,
+                            checkpoint_path=checkpoint,
+                            dedup_index_path=dedup_index,
+                        )
+
+                summary = ingest_file(
+                    input_path,
+                    "sample",
+                    deduplicate=True,
+                    checkpoint_path=checkpoint,
+                    dedup_index_path=dedup_index,
+                )
+
+            self.assertEqual(summary["normalized"], 1)
+            self.assertEqual(summary["duplicates"], 0)
+            output_lines = [
+                line
+                for path in events_dir.glob("*.jsonl")
+                for line in path.read_text(encoding="utf-8").splitlines()
+            ]
+            self.assertEqual(len(output_lines), 1)
 
     def test_checkpoint_skips_completed_lines_and_cleans_up(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -757,6 +868,28 @@ class PipelineIntegrationTests(unittest.TestCase):
             self.assertEqual(record["raw_payload"], raw_payload)
             self.assertIn("enrichment", record)
             self.assertEqual(list(quarantine_dir.glob("*.jsonl")), [])
+
+    def test_generic_json_without_common_fields_is_not_marked_normalized(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            events_dir = root / "events"
+            quarantine_dir = root / "quarantine"
+            events_dir.mkdir()
+            quarantine_dir.mkdir()
+
+            with patch.object(events_writer, "EVENTS_DIR", events_dir), patch.object(
+                quarantine_writer, "QUARANTINE_DIR", quarantine_dir
+            ):
+                raw_payload = '{"vendor_event_code":"A7"}'
+                result = pipeline.process_line(raw_payload, "generic-json")
+
+            self.assertEqual(result["status"], "normalized")
+            self.assertEqual(result["event"].quality_status, "parsed_unmapped")
+            self.assertEqual(result["event"].unmapped, {"fields.vendor_event_code": "A7"})
+            event_file = next(events_dir.glob("*.jsonl"))
+            record = json.loads(event_file.read_text(encoding="utf-8").splitlines()[0])
+            self.assertEqual(record["quality_status"], "parsed_unmapped")
+            self.assertEqual(record["raw_payload"], raw_payload)
 
     def test_process_line_quarantines_invalid_json(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -74,9 +74,11 @@ when their delimiter and column structure are stable.
 
 JSON sources without a source-specific mapping use the generic
 [`ulpf/mappings/json.yaml`](ulpf/mappings/json.yaml). Their fields are accepted and
-preserved under `unmapped`; source-specific mappings are optional improvements that
-promote important fields such as IP addresses, users, and actions into the common
-schema.
+preserved under `unmapped`. Recognized common aliases for timestamps, IP addresses,
+ports, protocols, actions, hostnames, and users are promoted when their values have
+compatible types. Unrecognized or incompatible values remain in `unmapped`; records
+with no safely mapped fields are labeled `parsed_unmapped`. Source-specific mappings
+remain available to promote source-specific fields and set categories.
 
 ## Ingest a log file
 
@@ -103,12 +105,17 @@ uv run python -m ulpf ingest --path path\to\logs
 The ingestion summary reports:
 
 - Number of processed and skipped blank lines
-- Normalized and quarantined counts
+- Accepted, semantically normalized, and quarantined counts
 - Detected formats
 - Common quarantine reasons
 - Duplicate records skipped when `--deduplicate` is enabled
 - Processing time and lines per second
 - Input bytes, run ID, and output files
+
+The `normalized` summary field is retained as a backward-compatible alias for
+`accepted`; `semantically_normalized` counts only records whose quality status is
+`normalized`. This keeps successful parsing/writing distinct from semantic field
+extraction.
 
 Important behavior:
 
@@ -134,7 +141,11 @@ append-only for backward compatibility. Checkpoints are validated against the
 input path, size, modification time, and source name, and removed after
 successful completion.
 
-Use `--dedup-index` to persist duplicate fingerprints across separate runs.
+Use `--deduplicate --dedup-index` to persist duplicate fingerprints across
+separate runs.
+Fingerprints are added after a non-duplicate line has been processed and written
+to its event or quarantine output, so an interruption before handling a line
+does not make the next run silently skip it.
 Use `--output-max-records` or `--output-max-bytes` to rotate event JSONL files.
 When `--manifest-dir` is supplied, ULPF writes an atomic JSON run manifest with
 the input identity and processing summary.

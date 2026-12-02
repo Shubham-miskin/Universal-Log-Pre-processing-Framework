@@ -35,6 +35,23 @@ def _flatten(data: dict, parent: str = "") -> dict:
     return flat
 
 
+def _json_alias_value(schema_field: str, value):
+    """Accept only values that safely fit the inferred common JSON field."""
+    if schema_field in {"src_port", "dst_port"}:
+        if isinstance(value, bool):
+            return None
+        if isinstance(value, int):
+            port = value
+        elif isinstance(value, str) and value.isdecimal():
+            port = int(value)
+        else:
+            return None
+        return port if 0 <= port <= 65535 else None
+    if isinstance(value, str) and value.strip():
+        return value
+    return None
+
+
 def load_mapping(source_format: str) -> dict:
     """Read the YAML mapping file for a format. A missing file means no mapping exists yet."""
     path = MAPPINGS_DIR / f"{source_format}.yaml"
@@ -74,7 +91,7 @@ def normalize(
             values[schema_field] = flat[source_key]
             used.add(source_key)
 
-    if fmt in {"key_value", "delimited"}:
+    if fmt in {"key_value", "delimited", "json"}:
         flat_field_names = {
             key.removeprefix("fields.").lower(): key
             for key in flat
@@ -86,7 +103,12 @@ def normalize(
             for alias in aliases:
                 source_key = flat_field_names.get(alias.lower())
                 if source_key is not None and flat[source_key] is not None:
-                    values[schema_field] = flat[source_key]
+                    value = flat[source_key]
+                    if fmt == "json":
+                        value = _json_alias_value(schema_field, value)
+                        if value is None:
+                            continue
+                    values[schema_field] = value
                     used.add(source_key)
                     break
 
@@ -102,6 +124,13 @@ def normalize(
     quality_status = parsed.get("quality_status", "normalized")
     parser_confidence = parsed.get("parser_confidence")
     message = values.get("message")
+    if (
+        fmt == "json"
+        and not values
+        and parsed.get("record_type", "event") != "control"
+        and quality_status == "normalized"
+    ):
+        quality_status = "parsed_unmapped"
     field_keys = [key for key in flat if key.startswith("fields.")]
     column_only = (
         fmt in {"delimited", "key_value"}

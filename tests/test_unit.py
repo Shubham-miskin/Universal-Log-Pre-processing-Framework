@@ -205,6 +205,43 @@ class InputTests(unittest.TestCase):
         self.assertEqual(lines[0].payload, "abcde")
         self.assertIn("maximum length", lines[0].error)
 
+    def test_reads_oversized_lines_in_bounded_chunks(self):
+        import builtins
+        import io
+        from pathlib import Path
+        from unittest.mock import patch
+
+        class TrackingReader:
+            def __init__(self, value):
+                self.stream = io.StringIO(value)
+                self.read_sizes = []
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, exc_type, exc_value, traceback):
+                self.stream.close()
+
+            def __iter__(self):
+                return iter(self.stream)
+
+            def readline(self, size=-1):
+                self.read_sizes.append(size)
+                return self.stream.readline(size)
+
+        reader = TrackingReader("x" * 100000 + "\nnext\n" + "y" * 100000)
+        with patch.object(builtins, "open", return_value=reader):
+            lines = list(iter_log_lines(Path("input.log"), max_line_length=5))
+
+        self.assertEqual(lines[0].payload, "xxxxx")
+        self.assertIn("maximum length", lines[0].error)
+        self.assertEqual(lines[1].payload, "next")
+        self.assertIsNone(lines[1].error)
+        self.assertEqual(lines[2].payload, "yyyyy")
+        self.assertIn("maximum length", lines[2].error)
+        self.assertTrue(reader.read_sizes)
+        self.assertLessEqual(max(reader.read_sizes), 7)
+
     def test_reads_gzip_input(self):
         import gzip
         import tempfile
@@ -424,9 +461,10 @@ class NormalizationTests(unittest.TestCase):
         self.assertEqual(event.src_ip, "10.0.0.5")
         self.assertEqual(event.unmapped, {})
 
-    def test_generic_json_mapping_preserves_unfamiliar_fields(self):
+    def test_generic_json_aliases_normalize_known_fields_and_preserve_unfamiliar_fields(self):
         parsed = parse_json(
-            '{"ts":1710000000,"id.orig_h":"10.0.0.5","id.resp_h":"8.8.8.8","proto":"tcp"}',
+            '{"ts":1710000000,"id.orig_h":"10.0.0.5","id.resp_h":"8.8.8.8",'
+            '"proto":"tcp","custom":{"key":"value"}}',
             "bronze-1",
         )
 
@@ -435,8 +473,45 @@ class NormalizationTests(unittest.TestCase):
         self.assertEqual(event.category, "other")
         self.assertEqual(event.parser_evidence, None)
         self.assertEqual(event.unmapped["fields.ts"], 1710000000)
-        self.assertEqual(event.unmapped["fields.id.orig_h"], "10.0.0.5")
-        self.assertEqual(event.unmapped["fields.proto"], "tcp")
+        self.assertEqual(event.src_ip, "10.0.0.5")
+        self.assertEqual(event.dst_ip, "8.8.8.8")
+        self.assertEqual(event.protocol, "tcp")
+        self.assertEqual(event.unmapped["fields.custom.key"], "value")
+        self.assertNotIn("fields.id.orig_h", event.unmapped)
+
+    def test_generic_json_recognizes_common_fields_and_safe_port_types(self):
+        parsed = parse_json(
+            '{"timestamp":"2026-12-02T12:00:00Z","source_ip":"10.0.0.5",'
+            '"source_port":"54321","destination_ip":"8.8.8.8",'
+            '"destination_port":443,"user":"alice","extra":"keep"}',
+            "bronze-1",
+        )
+
+        event = normalize(parsed, "generic-json")
+
+        self.assertEqual(event.time, "2026-12-02T12:00:00Z")
+        self.assertEqual(event.src_ip, "10.0.0.5")
+        self.assertEqual(event.src_port, 54321)
+        self.assertEqual(event.dst_ip, "8.8.8.8")
+        self.assertEqual(event.dst_port, 443)
+        self.assertEqual(event.user, "alice")
+        self.assertEqual(event.quality_status, "normalized")
+        self.assertEqual(event.unmapped, {"fields.extra": "keep"})
+
+    def test_generic_json_with_no_safe_aliases_is_parsed_unmapped(self):
+        parsed = parse_json(
+            '{"timestamp":1710000000,"source_port":70000,"vendor_code":"A7"}',
+            "bronze-1",
+        )
+
+        event = normalize(parsed, "generic-json")
+
+        self.assertEqual(event.quality_status, "parsed_unmapped")
+        self.assertIsNone(event.time)
+        self.assertIsNone(event.src_port)
+        self.assertEqual(event.unmapped["fields.timestamp"], 1710000000)
+        self.assertEqual(event.unmapped["fields.source_port"], 70000)
+        self.assertEqual(event.unmapped["fields.vendor_code"], "A7")
 
     def test_generic_aliases_normalize_key_value_fields(self):
         parsed = parse_key_value(

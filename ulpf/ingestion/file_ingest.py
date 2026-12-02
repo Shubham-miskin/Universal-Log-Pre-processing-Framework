@@ -112,7 +112,11 @@ def _ingest_file(
     counts, formats, reasons = Counter(), Counter(), Counter()
     parsers, quality_statuses, field_counts = Counter(), Counter(), Counter()
     seen_hashes: set[str] = set()
-    persistent_dedup = DedupIndex(dedup_index_path) if dedup_index_path else None
+    persistent_dedup = (
+        DedupIndex(dedup_index_path)
+        if dedup_index_path and deduplicate
+        else None
+    )
     context = ParseContext(source_name=source)
     start = time.perf_counter()
     output_directory = None
@@ -158,7 +162,7 @@ def _ingest_file(
                         digest = hashlib.sha256(line.encode("utf-8")).hexdigest()
                         duplicate = digest in seen_hashes
                         if persistent_dedup:
-                            duplicate = duplicate or dedup.seen_or_add(source, line)
+                            duplicate = duplicate or dedup.contains(source, line)
                         if duplicate:
                             counts["duplicate"] += 1
                             if checkpoint:
@@ -182,6 +186,8 @@ def _ingest_file(
                         }
                 else:
                         result = process_line(line, source, context=context, event_writer=event_writer.write)
+                if persistent_dedup:
+                        dedup.add(source, line)
                 counts[result["status"]] += 1
                 formats[result["format"]] += 1
                 if result.get("parser_name"):
@@ -212,6 +218,7 @@ def _ingest_file(
             "duplicates": counts["duplicate"],
             "normalized": counts["normalized"], "quarantined": counts["quarantined"],
             "accepted": counts["normalized"],
+            "semantically_normalized": quality_statuses["normalized"],
             "formats": dict(formats),
             "parsers": dict(parsers),
             "quality_statuses": dict(quality_statuses),
@@ -382,8 +389,8 @@ def print_summary(s: dict) -> None:
     print(f"  profile:      {s['profile']}")
     print(f"  lines:        {s['lines']}  (blank lines skipped: {s['blank']})")
     print(f"  duplicates:   {s['duplicates']}")
-    print(f"  normalized:   {s['normalized']}")
     print(f"  accepted:     {s['accepted']}")
+    print(f"  semantic:     {s['semantically_normalized']} normalized")
     print(f"  quarantined:  {s['quarantined']}")
     print(f"  formats:      {s['formats']}")
     if s.get("parsers"):
