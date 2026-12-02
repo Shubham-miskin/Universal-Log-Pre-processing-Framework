@@ -5,6 +5,7 @@ from ulpf.classifier.format_detector import classify
 from ulpf.normalize.mapper import normalize
 from ulpf.parsers.native.json_parser import parse_json
 from ulpf.parsers.native.cef_parser import parse_cef
+from ulpf.parsers.native.syslog_parser import parse_syslog
 from ulpf.parsers.context import ParseContext
 from ulpf.parsers.native.zeek_parser import parse_zeek
 from ulpf.parsers.native.key_value_parser import detect_key_value, parse_key_value
@@ -42,6 +43,14 @@ class ClassifierTests(unittest.TestCase):
         self.assertEqual(result["format"], "cef")
         self.assertGreaterEqual(result["confidence"], 0.9)
 
+    def test_classifies_rfc3164_without_priority_prefix(self):
+        result = classify(
+            "Dec 10 06:55:46 LabSZ sshd[24200]: Invalid user webmaster "
+            "from 173.234.31.186"
+        )
+
+        self.assertEqual(result["format"], "syslog")
+
     def test_parses_cef_with_syslog_priority_prefix(self):
         result = parse_cef(
             "<134> CEF:0|Vendor|Product|1|100|Denied|5|src=10.0.0.1",
@@ -50,6 +59,53 @@ class ClassifierTests(unittest.TestCase):
 
         self.assertEqual(result["device_vendor"], "Vendor")
         self.assertEqual(result["extensions"]["src"], "10.0.0.1")
+
+
+class SyslogParserTests(unittest.TestCase):
+    def test_preserves_priority_parsing_for_rfc3164(self):
+        result = parse_syslog(
+            "<34>Oct 11 22:14:15 host sshd[1]: Failed password for root",
+            "syslog-pri",
+        )
+
+        self.assertEqual(result["facility"], 4)
+        self.assertEqual(result["severity"], 2)
+
+    def test_parses_rfc3164_without_priority_and_extracts_auth_failure(self):
+        result = parse_syslog(
+            "Jun 14 15:16:01 combo sshd(pam_unix)[19939]: "
+            "authentication failure; logname= uid=0 euid=0 "
+            "tty=NODEVssh ruser= rhost=218.188.2.4",
+            "syslog-1",
+        )
+
+        self.assertEqual(result["syslog_variant"], "rfc3164")
+        self.assertEqual(result["timestamp"], "Jun 14 15:16:01")
+        self.assertEqual(result["hostname"], "combo")
+        self.assertEqual(result["app_name"], "sshd(pam_unix)[19939]")
+        self.assertEqual(result["src_ip"], "218.188.2.4")
+        self.assertEqual(result["action"], "denied")
+        self.assertNotIn("severity", result)
+
+    def test_extracts_openssh_user_ip_port_and_success_action(self):
+        result = parse_syslog(
+            "Dec 10 06:55:46 LabSZ sshd[24200]: "
+            "Accepted password for alice from 10.0.0.5 port 22 ssh2",
+            "syslog-2",
+        )
+
+        self.assertEqual(result["user"], "alice")
+        self.assertEqual(result["src_ip"], "10.0.0.5")
+        self.assertEqual(result["src_port"], 22)
+        self.assertEqual(result["action"], "allowed")
+
+    def test_removes_multiple_syslog_delimiter_spaces(self):
+        result = parse_syslog(
+            "Jul 27 14:41:57 combo kernel:  BIOS-e820: address range",
+            "syslog-3",
+        )
+
+        self.assertEqual(result["message"], "BIOS-e820: address range")
 
 
 class JsonParserTests(unittest.TestCase):

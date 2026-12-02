@@ -59,7 +59,9 @@ Supported native formats:
 - Zeek tab-separated logs with `#fields` and `#types` headers
 - whitespace-separated key-value logs such as FortiGate
 - previously unknown header-based TSV, CSV, and pipe-delimited records
-- Syslog RFC 5424 and RFC 3164
+- Syslog RFC 5424 and RFC 3164, including common RFC 3164 lines without a PRI
+  prefix; recognized OpenSSH authentication messages expose user, source IP/port,
+  and allow/deny action fields
 - CSV
 - XML
 

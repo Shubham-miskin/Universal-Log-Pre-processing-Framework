@@ -6,6 +6,10 @@ fields:
   hostname: hostname
   message: message
   activity: app_name
+  action: action
+  user: user
+  src_ip: src_ip
+  src_port: src_port
 
 # Syslog severity runs the opposite way: 0 is worst, 7 is debug.
 # This table flips it onto our scale (1 info ... 6 fatal).

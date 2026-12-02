@@ -120,6 +120,72 @@ class PipelineIntegrationTests(unittest.TestCase):
             self.assertEqual(result["event"].parser_name, "key_value")
             self.assertEqual(result["event"].parser_evidence, "detected by key_value detector")
 
+    def test_process_line_normalizes_linux_and_openssh_syslog(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            events_dir = root / "events"
+            quarantine_dir = root / "quarantine"
+            events_dir.mkdir()
+            quarantine_dir.mkdir()
+
+            with patch.object(events_writer, "EVENTS_DIR", events_dir), patch.object(
+                quarantine_writer, "QUARANTINE_DIR", quarantine_dir
+            ):
+                linux = pipeline.process_line(
+                    "Jun 14 15:16:01 combo sshd(pam_unix)[19939]: "
+                    "authentication failure; logname= uid=0 euid=0 "
+                    "tty=NODEVssh ruser= rhost=218.188.2.4",
+                    "Linux_2k",
+                )
+                openssh = pipeline.process_line(
+                    "Dec 10 06:55:46 LabSZ sshd[24200]: "
+                    "Accepted password for alice from 10.0.0.5 port 22 ssh2",
+                    "OpenSSH_2k",
+                )
+
+            self.assertEqual(linux["event"].source_format, "syslog")
+            self.assertEqual(linux["event"].quality_status, "normalized")
+            self.assertEqual(linux["event"].src_ip, "218.188.2.4")
+            self.assertEqual(linux["event"].action, "denied")
+            self.assertEqual(linux["event"].hostname, "combo")
+            self.assertEqual(openssh["event"].source_format, "syslog")
+            self.assertEqual(openssh["event"].user, "alice")
+            self.assertEqual(openssh["event"].src_ip, "10.0.0.5")
+            self.assertEqual(openssh["event"].src_port, 22)
+            self.assertEqual(openssh["event"].action, "allowed")
+            self.assertEqual(list(quarantine_dir.glob("*.jsonl")), [])
+
+    def test_process_line_uses_auth_json_and_csv_firewall_mappings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            events_dir = root / "events"
+            quarantine_dir = root / "quarantine"
+            events_dir.mkdir()
+            quarantine_dir.mkdir()
+
+            with patch.object(events_writer, "EVENTS_DIR", events_dir), patch.object(
+                quarantine_writer, "QUARANTINE_DIR", quarantine_dir
+            ):
+                auth = pipeline.process_line(
+                    '{"event":"login_failed","user":{"name":"admin"},"ip":"10.0.0.5"}',
+                    "auth-app",
+                )
+                firewall = pipeline.process_line(
+                    "2026-12-02T12:00:00Z,edge-fw,blocked,192.0.2.10",
+                    "csv-source",
+                )
+
+            self.assertEqual(auth["event"].category, "authentication")
+            self.assertEqual(auth["event"].activity, "login_failed")
+            self.assertEqual(auth["event"].user, "admin")
+            self.assertEqual(auth["event"].src_ip, "10.0.0.5")
+            self.assertEqual(firewall["event"].category, "network_activity")
+            self.assertEqual(firewall["event"].time, "2026-12-02T12:00:00Z")
+            self.assertEqual(firewall["event"].hostname, "edge-fw")
+            self.assertEqual(firewall["event"].activity, "blocked")
+            self.assertEqual(firewall["event"].src_ip, "192.0.2.10")
+            self.assertEqual(list(quarantine_dir.glob("*.jsonl")), [])
+
     def test_process_line_accepts_compatible_event_writer(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

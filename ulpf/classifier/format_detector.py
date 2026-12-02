@@ -41,6 +41,12 @@ def _check_syslog(raw_line: str) -> float:
     # RFC 5424 messages start with '<PRIORITY>VERSION ' — e.g. '<134>1 2026-09-20T...' Older BSD-style syslog (RFC 3164) skips the version number, so we accept both.
     if re.match(r"^<\d{1,3}>\d?\s?\w", raw_line.strip()):
         return 0.85
+    if re.match(
+        r"^(?:<\d{1,3}>\s*)?\w{3}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}"
+        r"\s+\S+\s+[^:]+:\s",
+        raw_line.strip(),
+    ):
+        return 0.8
     return 0.0
 
 def _check_csv(raw_line: str) -> float:

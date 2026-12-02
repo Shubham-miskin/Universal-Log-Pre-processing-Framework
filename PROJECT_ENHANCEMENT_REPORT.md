@@ -46,9 +46,10 @@ these important gaps:
 5. **The measured LogHub workload had poor semantic coverage.** The existing
    benchmark snapshot processed 32,000 records from 16 datasets, but all were
    `parsed_unmapped` and none had meaningful common-field normalization.
-6. **Production source requirements are not defined.** Without a chosen set of
-   target log sources and representative labeled examples, source-specific
-   mappings and meaningful field-accuracy targets cannot be designed reliably.
+6. **Production source requirements were initially undefined.** The next source
+   work was blocked until target formats were selected. The user subsequently
+   prioritized Linux/OpenSSH syslog, authentication JSON, and CSV firewall
+   records; those sources now have focused support or end-to-end mapping tests.
 
 ## 3. Prioritized enhancement roadmap
 
@@ -57,6 +58,8 @@ Complexity estimates are relative and assume the current offline CLI architectur
 | Priority / feature | What it does and why it matters | Real-world value | Likely files | Complexity | Validation |
 |---|---|---|---|---|---|
 | **Done: generic JSON extraction and truthful quality** | Promote compatible common JSON aliases; keep unknown or invalid values in `unmapped`; label records with no mapped fields `parsed_unmapped`. | Common JSON sources become useful without sacrificing raw data or claiming unsupported normalization. | `ulpf/normalize/mapper.py`, `tests/test_unit.py`, `tests/test_integration.py` | Low-medium | Alias/type edge cases, preservation, and end-to-end quality status. |
+| **Done: Linux/OpenSSH RFC3164 support** | Recognize RFC3164 records without a PRI prefix, normalize common SSH authentication outcomes, and keep RFC3164 PRI support. | Linux/OpenSSH events yield useful host, time, user, source IP/port, and allow/deny fields instead of falling through to Drain3. | `ulpf/classifier/format_detector.py`, `ulpf/parsers/native/syslog_parser.py`, `ulpf/mappings/syslog.yaml` | Medium | Parser and pipeline tests plus comparison against both 2,000-line LogHub structured `Content` references. |
+| **Done: validate auth JSON and CSV firewall profiles** | Exercise the configured `auth-app` and `csv-source` mappings end-to-end. | Guards the selected JSON and CSV source contracts against regressions. | Existing `ulpf/mappings/json_app_auth.yaml`, `ulpf/mappings/csv_firewall.yaml`, integration tests | Low | Assert category and expected common fields; verify no quarantine. |
 | **Done: safer persistent deduplication** | Check for an existing fingerprint first and store a new one only after the line has been handled. | Avoids an interrupted parser/output attempt causing a future run to silently skip that input. | `ulpf/ingestion/dedup.py`, `ulpf/ingestion/file_ingest.py` | Medium | Fault-inject interruption before processing, resume, and verify one retained record; verify opt-in behavior. |
 | **Done: separate accepted and semantically normalized counts** | Add `semantically_normalized` while retaining `normalized` as a backward-compatible alias for `accepted`. | Operators can distinguish successful retention from useful field extraction in summaries and metrics. | `ulpf/ingestion/file_ingest.py`, `README.md`, integration tests | Low | Compare mapped and unmapped input summaries and emitted metrics. |
 | **Done: bounded individual-line reading** | Read at most the configured line limit plus line-ending allowance at a time, then drain oversized lines in bounded chunks. | Prevents a single enormous or unterminated record from requiring memory proportional to its full size. | `ulpf/ingestion/input.py`, `tests/test_unit.py` | Medium | Assert read-size limits; test terminated/unterminated oversized lines, truncation, and gzip. |
@@ -85,11 +88,16 @@ Complexity estimates are relative and assume the current offline CLI architectur
    expected type; incompatible and unfamiliar fields remain losslessly in
    `unmapped`.
 2. Generic JSON with no safely mapped fields is marked `parsed_unmapped`.
-3. Persistent duplicate fingerprints are checked before processing and added
+3. RFC3164 syslog without a PRI prefix is detected and parsed. Recognized
+   OpenSSH authentication messages expose user, source IP/port, and allow/deny
+   action fields.
+4. The selected authentication JSON and CSV firewall source mappings are
+   verified end-to-end.
+5. Persistent duplicate fingerprints are checked before processing and added
    only after the line has been handled.
-4. Summaries and metrics expose `semantically_normalized` separately from
+6. Summaries and metrics expose `semantically_normalized` separately from
    accepted events, without removing the existing `normalized` field.
-5. Input lines are read in capped chunks; oversized lines are truncated and
+7. Input lines are read in capped chunks; oversized lines are truncated and
    quarantined without first materializing the full line.
 
 ## 5. Detailed modifications
@@ -97,6 +105,13 @@ Complexity estimates are relative and assume the current offline CLI architectur
 - `ulpf/normalize/mapper.py`: added conservative JSON alias value checks,
   promoted recognized JSON aliases, and corrected quality status for JSON with
   no mapped values.
+- `ulpf/classifier/format_detector.py`: added detection for common unprefixed
+  RFC3164 records.
+- `ulpf/parsers/native/syslog_parser.py`: made the RFC3164 PRI optional, removed
+  delimiter whitespace from the parsed message, and extracted selected
+  OpenSSH authentication fields.
+- `ulpf/mappings/syslog.yaml`: maps extracted OpenSSH action, user, source IP,
+  and source port.
 - `ulpf/ingestion/dedup.py`: added separate lookup and insertion operations for
   fingerprints.
 - `ulpf/ingestion/file_ingest.py`: persistent deduplication now checks before
@@ -125,6 +140,9 @@ Complexity estimates are relative and assume the current offline CLI architectur
 - `ulpf/ingestion/dedup.py`
 - `ulpf/ingestion/file_ingest.py`
 - `ulpf/ingestion/input.py`
+- `ulpf/classifier/format_detector.py`
+- `ulpf/parsers/native/syslog_parser.py`
+- `ulpf/mappings/syslog.yaml`
 - `tests/test_unit.py`
 - `tests/test_integration.py`
 
@@ -155,6 +173,20 @@ The pre-existing local changes to dependency files were left untouched.
 - **Bounded reads:** the test verified every read request was at most
   `max_line_length + 2`, for both newline-terminated and unterminated oversized
   lines. Existing truncation and gzip tests passed.
+- **Selected source coverage:** Linux/OpenSSH and configured authentication JSON
+  and CSV firewall examples passed end-to-end. Both 2,000-line Linux and
+  2,000-line OpenSSH LogHub files were processed with 2,000 accepted,
+  2,000 `semantically_normalized`, and zero quarantined records each. Parsed
+  message text matched the structured `Content` reference on **4,000/4,000**
+  records. The OpenSSH sample yielded source IP/user/action on 636 records and
+  source port on 523; Linux yielded source IP/action on 489 records.
+- **Full LogHub ingestion rerun:** all 16 datasets (32,000 lines) were run with
+  event and quarantine output isolated in temporary directories, and learned
+  profiles prevented from being persisted. All 32,000 records were accepted,
+  5,993 were semantically normalized, and none were quarantined. Wall-clock
+  throughput was 847 records/second. The remaining records were labeled
+  `parsed_unmapped`; this does not establish semantic coverage for those
+  datasets.
 - **Regression and startup:** `uv run python -m unittest discover -s tests -v`,
   `uv run python -m compileall -q ulpf benchmarks tests`, and
   `uv run python -m ulpf --help` were run after the changes.
@@ -162,14 +194,16 @@ The pre-existing local changes to dependency files were left untouched.
 ## 9. Test results and regression status
 
 - Baseline before edits: **74 tests passed**.
-- Final suite: **81 tests passed**.
+- After the first enhancement checkpoint: **81 tests passed**.
+- Final suite after selected source support: **88 tests passed**.
 - Python compilation: **passed**.
 - CLI help/startup: **passed**.
 - `git diff --check`: **passed**.
 - No dependency installation or manifest change was required for these features.
 
-The full LogHub benchmark and Docker build were not rerun. The changes do not
-alter Drain3's benchmark implementation; persistent-dedup performance under
+The historical benchmark harness, peak-memory measurement, and Docker build
+were not rerun. The full-dataset ingestion rerun above is not directly
+comparable to the historical benchmark; persistent-dedup performance under
 large workloads and container permission behavior remain unmeasured.
 
 ## 10. Bugs discovered and fixes applied
@@ -177,6 +211,8 @@ large workloads and container permission behavior remain unmeasured.
 | Bug | Before | Fix |
 |---|---|---|
 | Generic JSON quality overstatement | Unmapped JSON was labeled `normalized`. | Mark it `parsed_unmapped` unless a common or explicitly mapped field is populated. |
+| Linux/OpenSSH records missed as syslog | RFC3164 records without `<PRI>` were sent to the unknown parser; extra delimiter spaces also made message text differ from structured content. | Detect optional-PRI RFC3164 and consume delimiter whitespace; 4,000/4,000 selected LogHub message contents now match the structured reference. |
+| OpenSSH authentication fields unavailable | SSH authentication outcome, username, source IP, and port remained embedded only in the message. | Extract those fields for recognized sshd authentication messages and map them into the common schema. |
 | Dedup index poisoning | A fingerprint was committed before processing; an interruption could make retry skip the record. | Lookup first, then insert after event/quarantine handling; verified with fault injection. |
 | Unbounded physical-line allocation | The max length check ran only after file iteration read a complete line. | Read and drain in bounded chunks while preserving truncation/quarantine behavior. |
 | Ambiguous operational counts | The legacy `normalized` count represented accepted output, not semantic quality. | Add `semantically_normalized` and clarify the legacy field's meaning. |
@@ -201,14 +237,28 @@ large workloads and container permission behavior remain unmeasured.
   records/second and 44 MB peak working set for 32,000 records, but all records
   were `parsed_unmapped`. It is a historical baseline, not a result of this
   enhancement.
+- The isolated 16-dataset ingestion rerun accepted 32,000/32,000 records, with
+  5,993 semantically normalized and zero quarantined at 847 records/second.
+  Its method differs from the historical benchmark and did not measure memory,
+  so the throughput figures should not be treated as a direct comparison.
+- On the selected 4,000-record Linux/OpenSSH workload, the updated pipeline
+  accepted and semantically normalized every record with no quarantine. The
+  parsed message matched the LogHub structured `Content` reference for every
+  line. This is a focused parsing result, not a new throughput benchmark or a
+  precision/recall score for every extracted field.
 
 ## 12. Remaining issues and known limitations
 
-- Source-specific semantic parsing for the actual production logs remains the
-  highest-priority gap. The benchmark's 0/32,000 normalized result has not been
-  changed by generic JSON support.
+- Support has improved for the three selected source families. In the full
+  16-dataset rerun, 26,007/32,000 records remained `parsed_unmapped`; the other
+  LogHub datasets still need source-specific mappings and labeled validation.
 - Generic aliases are deliberately conservative; nested or source-specific
   fields still need explicit mappings.
+- RFC3164 timestamps lack year/timezone information; the parser preserves their
+  source timestamp rather than inventing a UTC value. OpenSSH extraction covers
+  recognized message forms, not every authentication message variant.
+- The CSV firewall mapping assumes its configured positional four-column
+  layout; it is not a general CSV schema detector.
 - Deduplication and JSONL output are not one atomic transaction. The fix avoids
   skipping a line when processing fails before output handling, but does not
   promise exactly-once behavior across abrupt machine failure.
@@ -224,8 +274,9 @@ large workloads and container permission behavior remain unmeasured.
 
 ULPF is a useful **offline ingestion prototype** with good preservation,
 quarantine, resume, and test foundations. This enhancement improves generic JSON
-utility, prevents a reproducible interrupted-dedup data-loss case, clarifies
-quality reporting, and enforces the advertised per-line memory bound.
+utility, adds verified Linux/OpenSSH parsing, validates the selected auth JSON
+and CSV mappings, prevents a reproducible interrupted-dedup data-loss case,
+clarifies quality reporting, and enforces the advertised per-line memory bound.
 
 It is **not yet industry-ready for arbitrary production logs**. The principal
 gate is demonstrated semantic accuracy on explicitly supported real-world
@@ -235,14 +286,15 @@ as a universally accurate parser.
 
 ## 14. Recommended next steps
 
-1. Select the first two or three real log sources to support.
-2. Collect representative, appropriately sanitized examples and define the
-   required common fields for each.
-3. Add source mappings and golden tests; gate changes on per-field precision,
-   recall, coverage, quarantine rate, and raw-payload preservation.
-4. Decide whether raw payloads may be retained, and define redaction and
+1. Extend the selected source profiles with representative production samples
+   and field-level expected values; gate changes on precision, recall,
+   coverage, quarantine rate, and raw-payload preservation.
+2. Select any additional log sources to support and repeat the mapping/golden
+   test process.
+3. Decide whether raw payloads may be retained, and define redaction and
    retention requirements before adding privacy controls.
-5. Define deployment expectations (local CLI, container, or service) before
+4. Define deployment expectations (local CLI, container, or service) before
    changing packaging, container users, or adding sinks.
-6. Rerun performance and reliability benchmarks on representative larger data,
-   including persistent deduplication and interruption/recovery.
+5. Measure peak memory and run larger performance/reliability workloads,
+   including persistent deduplication and interruption/recovery; compare only
+   results captured with the same benchmark method.
