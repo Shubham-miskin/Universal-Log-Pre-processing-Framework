@@ -8,3 +8,6 @@ fields:
   dst_ip: fields.id.resp_h
   dst_port: fields.id.resp_p
   protocol: fields.proto
+  dns_query_name: fields.query
+  dns_query_type: fields.qtype_name
+  dns_response_code: fields.rcode_name

@@ -14,3 +14,10 @@ services:
       - ./ulpf/sources.yaml:/app/ulpf/sources.yaml:ro
       - ./ulpf/mappings:/app/ulpf/mappings:ro
       - ./ulpf/enrich/mitre_rules.yaml:/app/ulpf/enrich/mitre_rules.yaml:ro
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

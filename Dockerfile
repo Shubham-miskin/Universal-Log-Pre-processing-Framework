@@ -16,10 +16,16 @@ RUN uv sync --locked --no-dev
 # The code and its config files (sources.yaml, mappings, MITRE rules)
 COPY ulpf ./ulpf
 
-ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
+RUN groupadd --system --gid 10001 ulpf \
+    && useradd --system --uid 10001 --gid ulpf --home-dir /app --no-create-home ulpf \
+    && mkdir -p /app/data \
+    && chown ulpf:ulpf /app/data
+
+ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 
 # Logs in, events/quarantine out. Always mount a host folder here (see docker-compose.yml)
 VOLUME ["/app/data"]
+USER 10001:10001
 
 ENTRYPOINT ["python", "-m", "ulpf"]
 CMD ["--help"]

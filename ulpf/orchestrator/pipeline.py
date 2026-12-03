@@ -21,6 +21,7 @@ from ulpf.parsers.native.xml_parser import parse_xml
 from ulpf.parsers.native.zeek_parser import is_zeek_line, parse_zeek
 from ulpf.parsers.native.key_value_parser import parse_key_value
 from ulpf.parsers.native.delimited_parser import parse_delimited
+from ulpf.parsers.native.http_access_parser import parse_http_access
 from ulpf.parsers.registry import best_candidate
 from ulpf.quarantine.writer import write_quarantine_event
 
@@ -32,14 +33,16 @@ PARSERS = {
     "syslog": parse_syslog,
     "csv": parse_csv,
     "xml": parse_xml,
+    "http_access": parse_http_access,
 }
 
 
-def _failed(fmt: str, stage: str, reason: str) -> dict:
+def _failed(fmt: str, stage: str, reason: str, processing_state: str) -> dict:
     """Build the result for an event that failed at some stage."""
     return {
         "status": "quarantined",
         "quality_status": "quarantined",
+        "processing_state": processing_state,
         "format": fmt,
         "stage": stage,
         "reason": reason,
@@ -102,25 +105,26 @@ def process_record(
         if parsed.get("syslog_variant") == "unrecognized":
             raise ValueError("Syslog line matched neither RFC 5424 nor RFC 3164")
     except Exception as e:
-        return _failed(fmt, "parser", str(e))
+        return _failed(fmt, "parser", str(e), "accepted")
 
     # 3. Normalize (a missing mapping file or an invalid value fails here)
     try:
         event = normalize(parsed, source_name, mapping_name, raw_line)
     except Exception as e:
-        return _failed(fmt, "normalizer", str(e))
+        return _failed(fmt, "normalizer", str(e), "parsed")
 
     # 4. Enrich before writing, so only complete records reach events.
     try:
         gold_record = enrich(event)
     except Exception as e:
-        return _failed(fmt, "enricher", str(e))
+        return _failed(fmt, "enricher", str(e), event.processing_state)
 
     # 5. One lossless final record replaces separate Bronze, Silver, and Gold copies.
     (event_writer or write_event)(gold_record)
     return {
         "status": "normalized",
         "quality_status": event.quality_status,
+        "processing_state": event.processing_state,
         "format": fmt,
         "parser_name": event.parser_name,
         "event": event,
@@ -147,5 +151,12 @@ def process_line(
         event_writer,
     )
     if result["status"] == "quarantined":
-        write_quarantine_event(bronze_id, raw_line, result["stage"], result["reason"], source_name)
+        write_quarantine_event(
+            bronze_id,
+            raw_line,
+            result["stage"],
+            result["reason"],
+            source_name,
+            result["processing_state"],
+        )
     return result

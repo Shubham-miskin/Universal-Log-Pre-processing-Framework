@@ -33,9 +33,13 @@ def best_candidate(raw_line: str, context: ParseContext | None = None) -> Parser
 def _register_builtins() -> None:
     from ulpf.parsers.native.key_value_parser import detect_key_value
     from ulpf.parsers.native.delimited_parser import detect_delimited
+    from ulpf.parsers.native.http_access_parser import detect_http_access
 
     register_candidate(ParserCandidate("key_value", "key_value", detect_key_value, priority=70))
     register_candidate(ParserCandidate("delimited", "delimited", detect_delimited, priority=60))
+    register_candidate(
+        ParserCandidate("http_access", "http_access", detect_http_access, priority=100)
+    )
 
 
 _register_builtins()

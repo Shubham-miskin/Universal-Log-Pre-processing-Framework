@@ -1,9 +1,10 @@
 """Atomic machine-readable ingestion metrics."""
 import json
-import os
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
+
+from ulpf.file_security import atomic_write_private, ensure_private_directory
 
 
 def write_metrics(
@@ -15,7 +16,7 @@ def write_metrics(
 ) -> Path:
     """Write one JSON metrics document and return its path."""
     directory = Path(directory)
-    directory.mkdir(parents=True, exist_ok=True)
+    ensure_private_directory(directory)
     identifier = run_id or str(uuid4())
     record = {
         "metrics_version": "1.0",
@@ -27,10 +28,7 @@ def write_metrics(
     if error:
         record["error"] = error
     path = directory / f"{identifier}.json"
-    temporary = path.with_suffix(".tmp")
-    with open(temporary, "w", encoding="utf-8") as handle:
-        json.dump(record, handle, indent=2)
-        handle.flush()
-        os.fsync(handle.fileno())
-    os.replace(temporary, path)
-    return path
+    return atomic_write_private(
+        path,
+        lambda handle: json.dump(record, handle, indent=2),
+    )

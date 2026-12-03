@@ -6,3 +6,6 @@ fields:
   user: fields.user.name
   src_ip: fields.ip
   activity: fields.event
+  auth_outcome: fields.outcome
+  auth_method: fields.method
+  auth_service: fields.service

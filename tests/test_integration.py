@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 import ulpf.events.writer as events_writer
+import ulpf.parsers.drain3_parser as drain3_parser
 import ulpf.quarantine.writer as quarantine_writer
 from ulpf.orchestrator import pipeline
 from ulpf.parsers.context import ParseContext
@@ -19,13 +20,16 @@ class PipelineIntegrationTests(unittest.TestCase):
             events_dir.mkdir()
             quarantine_dir.mkdir()
 
-            with patch.object(events_writer, "EVENTS_DIR", events_dir), patch.object(
-                quarantine_writer, "QUARANTINE_DIR", quarantine_dir
-            ):
+            profile = {"cut": "words", "k": 4, "depth": 3, "sim_th": 0.7}
+            with patch.object(drain3_parser, "get_profile", return_value=profile), patch.object(
+                drain3_parser, "_miners", {}
+            ), patch.object(drain3_parser, "_seen", {}), patch.object(
+                events_writer, "EVENTS_DIR", events_dir
+            ), patch.object(quarantine_writer, "QUARANTINE_DIR", quarantine_dir):
                 result = pipeline.process_line(
                     "03-17 16:13:38.877  2227  2227 D TextView: "
                     "mVisiblity.getValue is false",
-                    "Android_2k",
+                    "android-drain3-test",
                 )
 
             self.assertEqual(result["event"].parser_name, "drain3")
@@ -74,6 +78,119 @@ class PipelineIntegrationTests(unittest.TestCase):
             self.assertEqual(result["event"].dst_ip, "8.8.8.8")
             self.assertEqual(result["event"].protocol, "tcp")
             self.assertEqual(result["event"].parser_evidence, "detected by delimited detector")
+
+    def test_http_access_auto_detection_normalizes_and_preserves_raw_payload(self):
+        raw = (
+            '2001:db8::8 - - [03/Dec/2026:09:12:00 +0000] '
+            '"GET /health HTTP/1.1" 200 12 "-" "Example Agent"'
+        )
+        malformed = (
+            '192.0.2.50 - - [03/Dec/2026:09:17:00 +0000] '
+            '"GET /broken HTTP/1.1 200 5'
+        )
+
+        valid_result = pipeline.process_record(
+            "http-valid",
+            raw,
+            "nginx-access",
+            event_writer=lambda _record: None,
+        )
+        malformed_result = pipeline.process_record(
+            "http-malformed",
+            malformed,
+            "malformed-http-access",
+            event_writer=lambda _record: None,
+        )
+
+        self.assertEqual(valid_result["status"], "normalized")
+        self.assertEqual(valid_result["format"], "http_access")
+        self.assertEqual(valid_result["event"].parser_name, "http_access_native")
+        self.assertEqual(valid_result["event"].http_method, "GET")
+        self.assertEqual(valid_result["event"].http_request_uri, "/health")
+        self.assertEqual(valid_result["event"].http_status_code, 200)
+        self.assertEqual(valid_result["event"].http_response_bytes, 12)
+        self.assertEqual(valid_result["event"].src_ip, "2001:db8::8")
+        self.assertEqual(valid_result["event"].raw_payload, raw)
+        self.assertEqual(valid_result["event"].unmapped["fields.ident"], "-")
+
+        self.assertEqual(malformed_result["status"], "normalized")
+        self.assertEqual(malformed_result["format"], "unknown")
+        self.assertEqual(malformed_result["event"].parser_name, "drain3")
+        self.assertEqual(malformed_result["event"].raw_payload, malformed)
+
+    def test_windows_event_xml_normalizes_named_data_and_preserves_extensions(self):
+        raw = (
+            '<w:Event xmlns:w="http://schemas.microsoft.com/win/2004/08/events/event" '
+            'xmlns:x="urn:vendor" x:source="test"><w:System>'
+            '<w:Provider Name="Microsoft-Windows-Security-Auditing" Guid="provider-guid"/>'
+            '<w:EventID Qualifiers="0">4624</w:EventID><w:Level>2</w:Level>'
+            '<w:TimeCreated SystemTime="2026-12-03T03:45:00.000Z"/>'
+            '<w:Channel>Security</w:Channel><w:Computer>WS-01</w:Computer>'
+            '<w:Execution ProcessID="4" ThreadID="12"/></w:System>'
+            '<w:EventData><w:Data Name="TargetUserName">alice</w:Data>'
+            '<w:Data Name="LogonType">3</w:Data></w:EventData>'
+            '<x:Extension x:flag="true"><x:Value>retained</x:Value></x:Extension>'
+            '</w:Event>'
+        )
+        written = []
+        result = pipeline.process_record(
+            "windows-event-1",
+            raw,
+            "windows-integration",
+            event_writer=written.append,
+        )
+
+        self.assertEqual(result["status"], "normalized")
+        self.assertEqual(result["format"], "xml")
+        self.assertEqual(result["event"].source_format, "windows_event_xml")
+        self.assertEqual(result["event"].parser_name, "windows_event_xml_native")
+        self.assertEqual(result["event"].time, "2026-12-03T03:45:00.000Z")
+        self.assertEqual(result["event"].hostname, "WS-01")
+        self.assertEqual(result["event"].severity_id, 4)
+        self.assertEqual(result["event"].windows_event["event_id"], 4624)
+        self.assertEqual(
+            result["event"].windows_event["event_data"]["TargetUserName"],
+            "alice",
+        )
+        self.assertEqual(
+            result["event"].windows_event["event_data"]["LogonType"],
+            "3",
+        )
+        self.assertTrue(
+            result["event"].windows_event["additional_root_elements"]
+        )
+        self.assertEqual(result["event"].raw_payload, raw)
+        self.assertEqual(written[0]["raw_payload"], raw)
+        self.assertEqual(written[0]["windows_event"]["event_id"], 4624)
+
+    def test_malformed_windows_xml_is_quarantined_with_original_payload(self):
+        raw = "<Event><System>"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            events_dir = root / "events"
+            quarantine_dir = root / "quarantine"
+            events_dir.mkdir()
+            quarantine_dir.mkdir()
+
+            with patch.object(events_writer, "EVENTS_DIR", events_dir), patch.object(
+                quarantine_writer, "QUARANTINE_DIR", quarantine_dir
+            ):
+                result = pipeline.process_line(
+                    raw,
+                    "windows-malformed",
+                    forced_format="xml",
+                )
+
+            self.assertEqual(result["status"], "quarantined")
+            self.assertEqual(result["stage"], "parser")
+            quarantine_records = [
+                json.loads(line)
+                for path in quarantine_dir.glob("*.jsonl")
+                for line in path.read_text(encoding="utf-8").splitlines()
+            ]
+            self.assertEqual(len(quarantine_records), 1)
+            self.assertEqual(quarantine_records[0]["raw_payload"], raw)
+
     def test_prefers_cef_over_key_value_candidate(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -144,15 +261,21 @@ class PipelineIntegrationTests(unittest.TestCase):
                 )
 
             self.assertEqual(linux["event"].source_format, "syslog")
-            self.assertEqual(linux["event"].quality_status, "normalized")
+            self.assertEqual(linux["event"].quality_status, "mapped")
+            self.assertEqual(linux["event"].processing_state, "mapped")
             self.assertEqual(linux["event"].src_ip, "218.188.2.4")
             self.assertEqual(linux["event"].action, "denied")
             self.assertEqual(linux["event"].hostname, "combo")
+            self.assertEqual(linux["event"].auth_outcome, "failure")
+            self.assertEqual(linux["event"].auth_service, "sshd")
             self.assertEqual(openssh["event"].source_format, "syslog")
             self.assertEqual(openssh["event"].user, "alice")
             self.assertEqual(openssh["event"].src_ip, "10.0.0.5")
             self.assertEqual(openssh["event"].src_port, 22)
             self.assertEqual(openssh["event"].action, "allowed")
+            self.assertEqual(openssh["event"].auth_outcome, "success")
+            self.assertEqual(openssh["event"].auth_method, "password")
+            self.assertEqual(openssh["event"].auth_service, "sshd")
             self.assertEqual(list(quarantine_dir.glob("*.jsonl")), [])
 
     def test_process_line_uses_auth_json_and_csv_firewall_mappings(self):
@@ -179,12 +302,84 @@ class PipelineIntegrationTests(unittest.TestCase):
             self.assertEqual(auth["event"].activity, "login_failed")
             self.assertEqual(auth["event"].user, "admin")
             self.assertEqual(auth["event"].src_ip, "10.0.0.5")
+            self.assertIsNone(auth["event"].auth_outcome)
             self.assertEqual(firewall["event"].category, "network_activity")
             self.assertEqual(firewall["event"].time, "2026-12-02T12:00:00Z")
             self.assertEqual(firewall["event"].hostname, "edge-fw")
             self.assertEqual(firewall["event"].activity, "blocked")
             self.assertEqual(firewall["event"].src_ip, "192.0.2.10")
             self.assertEqual(list(quarantine_dir.glob("*.jsonl")), [])
+
+    def test_authentication_outcomes_and_malformed_json_preservation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            events_dir = root / "events"
+            quarantine_dir = root / "quarantine"
+            events_dir.mkdir()
+            quarantine_dir.mkdir()
+            malformed_path = (
+                Path("tests/fixtures/authentication/malformed-auth-json.log")
+            )
+            malformed_raw = malformed_path.read_text(
+                encoding="utf-8"
+            ).rstrip("\r\n")
+
+            with patch.object(events_writer, "EVENTS_DIR", events_dir), patch.object(
+                quarantine_writer, "QUARANTINE_DIR", quarantine_dir
+            ):
+                failed_ssh = pipeline.process_line(
+                    "Dec 10 06:55:46 LabSZ sshd[24200]: "
+                    "Failed password for invalid user guest from 2001:db8::8 "
+                    "port 2222 ssh2",
+                    "OpenSSH_2k",
+                )
+                invalid_address = pipeline.process_line(
+                    "Dec 10 06:55:47 LabSZ sshd[24200]: "
+                    "Accepted password for alice from not-an-ip port 22 ssh2",
+                    "OpenSSH_2k",
+                )
+                explicit_json = pipeline.process_line(
+                    '{"event":"login","outcome":"failed","method":"password",'
+                    '"service":"web-auth","user":{"name":"alice"},'
+                    '"ip":"203.0.113.8","tenant":"keep"}',
+                    "auth-app",
+                )
+                unsupported_json = pipeline.process_line(
+                    '{"event":"login_failed","outcome":"pending",'
+                    '"user":{"name":"bob"},"ip":"192.0.2.9"}',
+                    "auth-app",
+                )
+                malformed = pipeline.process_line(malformed_raw, "auth-app")
+
+            self.assertEqual(failed_ssh["event"].auth_outcome, "failure")
+            self.assertEqual(failed_ssh["event"].auth_method, "password")
+            self.assertEqual(failed_ssh["event"].auth_service, "sshd")
+            self.assertEqual(failed_ssh["event"].user, "guest")
+            self.assertEqual(failed_ssh["event"].src_ip, "2001:db8::8")
+
+            self.assertIsNone(invalid_address["event"].src_ip)
+            self.assertEqual(
+                invalid_address["event"].unmapped["auth_source_address_raw"],
+                "not-an-ip",
+            )
+
+            event = explicit_json["event"]
+            self.assertEqual(event.auth_outcome, "failure")
+            self.assertEqual(event.auth_method, "password")
+            self.assertEqual(event.auth_service, "web-auth")
+            self.assertEqual(event.unmapped, {"fields.tenant": "keep"})
+
+            self.assertIsNone(unsupported_json["event"].auth_outcome)
+            self.assertEqual(
+                unsupported_json["event"].unmapped["fields.outcome"],
+                "pending",
+            )
+            self.assertEqual(malformed["status"], "quarantined")
+            quarantine_record = json.loads(
+                next(quarantine_dir.glob("*.jsonl")).read_text(encoding="utf-8")
+            )
+            self.assertEqual(quarantine_record["raw_payload"], malformed_raw)
+            self.assertIn("Invalid JSON", quarantine_record["reason"])
 
     def test_process_line_accepts_compatible_event_writer(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -593,11 +788,94 @@ class PipelineIntegrationTests(unittest.TestCase):
             self.assertEqual(unmapped["normalized"], 1)
             self.assertEqual(unmapped["accepted"], 1)
             self.assertEqual(unmapped["semantically_normalized"], 0)
+            self.assertEqual(unmapped["mapped"], 0)
+            self.assertEqual(unmapped["parsed"], 1)
+            self.assertEqual(unmapped["processing_stage_counts"], {
+                "accepted": 1,
+                "parsed": 1,
+                "mapped": 0,
+                "semantically_validated": 0,
+                "parsed_unmapped": 1,
+            })
             self.assertEqual(unmapped["quality_statuses"], {"parsed_unmapped": 1})
             self.assertEqual(mapped["accepted"], 1)
-            self.assertEqual(mapped["semantically_normalized"], 1)
+            self.assertEqual(mapped["mapped"], 1)
+            self.assertEqual(mapped["semantically_validated"], 0)
+            self.assertEqual(mapped["semantically_normalized"], 0)
             metric = json.loads(next(metrics_dir.glob("*.json")).read_text(encoding="utf-8"))
             self.assertEqual(metric["semantically_normalized"], 0)
+
+    def test_processing_stages_distinguish_mapped_unmapped_and_quarantined(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "auth.jsonl"
+            mapped_raw = '{"event":"login_failed","user":{"name":"admin"},"ip":"10.0.0.5"}'
+            unmapped_raw = '{"vendor_event_code":"A7"}'
+            invalid_raw = "{not valid json}"
+            input_path.write_text(
+                "\n".join((mapped_raw, unmapped_raw, invalid_raw)) + "\n",
+                encoding="utf-8",
+            )
+            events_dir = root / "events"
+            quarantine_dir = root / "quarantine"
+            events_dir.mkdir()
+            quarantine_dir.mkdir()
+
+            with patch.object(events_writer, "EVENTS_DIR", events_dir), patch.object(
+                quarantine_writer, "QUARANTINE_DIR", quarantine_dir
+            ):
+                from ulpf.ingestion.file_ingest import ingest_file
+
+                summary = ingest_file(input_path, "auth-app")
+
+            self.assertEqual(summary["normalized"], 2)
+            self.assertEqual(summary["accepted"], 2)
+            self.assertEqual(summary["quarantined"], 1)
+            self.assertEqual(summary["processing_stage_counts"], {
+                "accepted": 3,
+                "parsed": 2,
+                "mapped": 1,
+                "semantically_validated": 0,
+                "parsed_unmapped": 1,
+            })
+            self.assertEqual(summary["processing_state_counts"], {
+                "accepted": 1,
+                "parsed": 0,
+                "mapped": 1,
+                "semantically_validated": 0,
+                "parsed_unmapped": 1,
+            })
+            self.assertEqual(summary["quality_statuses"], {
+                "mapped": 1,
+                "parsed_unmapped": 1,
+                "quarantined": 1,
+            })
+
+            output_records = [
+                json.loads(line)
+                for path in events_dir.glob("*.jsonl")
+                for line in path.read_text(encoding="utf-8").splitlines()
+            ]
+            self.assertEqual(
+                {record["raw_payload"] for record in output_records},
+                {mapped_raw, unmapped_raw},
+            )
+            unmapped_event = next(
+                record for record in output_records
+                if record["raw_payload"] == unmapped_raw
+            )
+            self.assertEqual(unmapped_event["processing_state"], "parsed_unmapped")
+            self.assertEqual(
+                unmapped_event["unmapped"],
+                {"fields.vendor_event_code": "A7"},
+            )
+            quarantined = [
+                json.loads(line)
+                for path in quarantine_dir.glob("*.jsonl")
+                for line in path.read_text(encoding="utf-8").splitlines()
+            ]
+            self.assertEqual(quarantined[0]["raw_payload"], invalid_raw)
+            self.assertEqual(quarantined[0]["processing_state"], "accepted")
 
     def test_large_file_processes_without_quarantine(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -902,8 +1180,83 @@ class PipelineIntegrationTests(unittest.TestCase):
             self.assertEqual(result["event"].dst_port, 443)
             self.assertEqual(result["event"].protocol, "tcp")
             self.assertEqual(result["event"].parser_name, "zeek_conn")
-            self.assertEqual(result["event"].quality_status, "normalized")
+            self.assertEqual(result["event"].quality_status, "mapped")
             self.assertEqual(list(quarantine_dir.glob("*.jsonl")), [])
+
+    def test_process_line_normalizes_dns_and_preserves_additional_zeek_fields(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            events_dir = root / "events"
+            quarantine_dir = root / "quarantine"
+            events_dir.mkdir()
+            quarantine_dir.mkdir()
+            context = ParseContext(source_name="zeek-dns")
+            fields = (
+                "#fields\tts\tuid\tid.orig_h\tid.orig_p\tid.resp_h\tid.resp_p"
+                "\tproto\tquery\tqtype\tqtype_name\trcode\trcode_name\tAA"
+                "\tanswers\tTTLs\textra"
+            )
+            types = (
+                "#types\ttime\tstring\taddr\tport\taddr\tport\tenum\tstring"
+                "\tcount\tenum\tcount\tenum\tbool\tvector[string]"
+                "\tvector[interval]\tstring"
+            )
+            raw = (
+                "1735689600.123\tC2\t2001:db8::8\t53000\t2001:db8::1\t53"
+                "\tudp\texample.com\t1\tA\t0\tNOERROR\tT\t192.0.2.1,192.0.2.2"
+                "\t60,120\tretained"
+            )
+
+            with patch.object(events_writer, "EVENTS_DIR", events_dir), patch.object(
+                quarantine_writer, "QUARANTINE_DIR", quarantine_dir
+            ):
+                for line in (fields, types):
+                    pipeline.process_line(line, "zeek-dns", context=context)
+                result = pipeline.process_line(raw, "zeek-dns", context=context)
+
+            event = result["event"]
+            self.assertEqual(result["status"], "normalized")
+            self.assertEqual(event.dns_query_name, "example.com")
+            self.assertEqual(event.dns_query_type, "A")
+            self.assertEqual(event.dns_response_code, "NOERROR")
+            self.assertEqual(event.src_ip, "2001:db8::8")
+            self.assertIs(event.unmapped["fields.AA"], True)
+            self.assertEqual(
+                event.unmapped["fields.answers"],
+                ["192.0.2.1", "192.0.2.2"],
+            )
+            self.assertEqual(event.unmapped["fields.TTLs"], [60.0, 120.0])
+            self.assertEqual(event.unmapped["fields.extra"], "retained")
+            self.assertEqual(event.raw_payload, raw)
+            self.assertEqual(list(quarantine_dir.glob("*.jsonl")), [])
+
+    def test_malformed_zeek_dns_row_is_quarantined_with_raw_payload(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            events_dir = root / "events"
+            quarantine_dir = root / "quarantine"
+            events_dir.mkdir()
+            quarantine_dir.mkdir()
+            context = ParseContext(source_name="zeek-dns")
+            fields = "#fields\tts\tuid\tquery"
+            malformed = "1735689600.123\tC2"
+
+            with patch.object(events_writer, "EVENTS_DIR", events_dir), patch.object(
+                quarantine_writer, "QUARANTINE_DIR", quarantine_dir
+            ):
+                pipeline.process_line(fields, "zeek-dns", context=context)
+                result = pipeline.process_line(
+                    malformed,
+                    "zeek-dns",
+                    context=context,
+                )
+
+            self.assertEqual(result["status"], "quarantined")
+            quarantine_record = json.loads(
+                next(quarantine_dir.glob("*.jsonl")).read_text(encoding="utf-8")
+            )
+            self.assertEqual(quarantine_record["raw_payload"], malformed)
+            self.assertIn("expected 3", quarantine_record["reason"])
 
     def test_process_line_writes_one_lossless_event(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -927,7 +1280,8 @@ class PipelineIntegrationTests(unittest.TestCase):
             self.assertEqual(result["status"], "normalized")
             self.assertEqual(result["event"].activity, "login_failed")
             self.assertEqual(result["event"].parser_name, "json_native")
-            self.assertEqual(result["event"].quality_status, "normalized")
+            self.assertEqual(result["event"].quality_status, "mapped")
+            self.assertEqual(result["event"].processing_state, "mapped")
             event_files = list(events_dir.glob("*.jsonl"))
             self.assertEqual(len(event_files), 1)
             record = json.loads(event_files[0].read_text(encoding="utf-8").splitlines()[0])

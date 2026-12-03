@@ -1,14 +1,15 @@
 """Run manifest persistence for auditable ingestion."""
 import json
-import os
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
+from ulpf.file_security import atomic_write_private, ensure_private_directory
+
 
 def start_manifest(directory: str | Path, source: str, input_path: Path) -> tuple[str, Path]:
     directory = Path(directory)
-    directory.mkdir(parents=True, exist_ok=True)
+    ensure_private_directory(directory)
     run_id = str(uuid4())
     path = directory / f"{run_id}.json"
     record = {
@@ -62,9 +63,4 @@ def fail_manifest(
 
 
 def _write(path: Path, record: dict) -> None:
-    temporary = path.with_suffix(".tmp")
-    with open(temporary, "w", encoding="utf-8") as handle:
-        json.dump(record, handle, indent=2)
-        handle.flush()
-        os.fsync(handle.fileno())
-    os.replace(temporary, path)
+    atomic_write_private(path, lambda handle: json.dump(record, handle, indent=2))

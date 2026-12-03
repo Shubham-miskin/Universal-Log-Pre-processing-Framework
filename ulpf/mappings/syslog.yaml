@@ -7,6 +7,9 @@ fields:
   message: message
   activity: app_name
   action: action
+  auth_outcome: auth_outcome
+  auth_method: auth_method
+  auth_service: auth_service
   user: user
   src_ip: src_ip
   src_port: src_port

@@ -3,8 +3,10 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+from ulpf.file_security import ensure_private_directory, open_private_file
+
 EVENTS_DIR = Path("data/events")
-EVENTS_DIR.mkdir(parents=True, exist_ok=True)
+ensure_private_directory(EVENTS_DIR)
 
 
 class EventWriter:
@@ -23,7 +25,7 @@ class EventWriter:
         self.directory = directory or EVENTS_DIR
         self.max_records = max_records
         self.max_bytes = max_bytes
-        self.directory.mkdir(parents=True, exist_ok=True)
+        ensure_private_directory(self.directory)
         self._handle = None
         self._day_file = None
         self._records = 0
@@ -56,15 +58,17 @@ class EventWriter:
             self._part += 1
         date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         rotating = self.max_records is not None or self.max_bytes is not None
-        suffix = "" if not rotating else f".{self._part:05d}"
-        self._day_file = self.directory / f"{date}{suffix}.jsonl"
         if rotating:
-            while self._day_file.exists():
-                self._part += 1
+            while True:
                 self._day_file = self.directory / f"{date}.{self._part:05d}.jsonl"
-            self._handle = open(self._day_file, "w", encoding="utf-8")
+                try:
+                    self._handle = open_private_file(self._day_file, exclusive=True)
+                    break
+                except FileExistsError:
+                    self._part += 1
         else:
-            self._handle = open(self._day_file, "a", encoding="utf-8")
+            self._day_file = self.directory / f"{date}.jsonl"
+            self._handle = open_private_file(self._day_file, append=True)
         self.files.append(self._day_file)
         self._records = 0
         self._bytes = self._day_file.stat().st_size
@@ -79,5 +83,5 @@ class EventWriter:
 def write_event(record: dict) -> None:
     """Append one final event record to today's JSONL file."""
     day_file = EVENTS_DIR / f"{datetime.now(timezone.utc):%Y-%m-%d}.jsonl"
-    with open(day_file, "a", encoding="utf-8") as f:
+    with open_private_file(day_file, append=True) as f:
         f.write(json.dumps(record) + "\n")

@@ -3,6 +3,8 @@ import hashlib
 import sqlite3
 from pathlib import Path
 
+from ulpf.file_security import prepare_private_sqlite_file
+
 
 class DedupIndex:
     def __init__(self, path: str | Path):
@@ -10,7 +12,7 @@ class DedupIndex:
         self.connection: sqlite3.Connection | None = None
 
     def __enter__(self) -> "DedupIndex":
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        prepare_private_sqlite_file(self.path)
         self.connection = sqlite3.connect(self.path)
         self.connection.execute(
             "CREATE TABLE IF NOT EXISTS seen (source TEXT NOT NULL, digest TEXT NOT NULL, "

@@ -6,9 +6,13 @@ __pycache__/
 .venv/
 
 # Data output — generated at runtime, not source code
+data/
 data/events/*.jsonl
 data/quarantine/*.jsonl
 data/quarantine/*.jsonl
 data/loghub/
 data/profiles/
 data/runs/
+data/zeek-samples/
+data/log-zoo/
+data/metrics/

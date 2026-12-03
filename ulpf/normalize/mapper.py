@@ -22,6 +22,29 @@ GENERIC_ALIASES = {
     "user": ("user", "username", "suser"),
 }
 
+MAPPED_FIELDS = frozenset({
+    "time",
+    "activity",
+    "severity_id",
+    "action",
+    "auth_outcome",
+    "auth_method",
+    "auth_service",
+    "src_ip",
+    "src_port",
+    "dst_ip",
+    "dst_port",
+    "protocol",
+    "user",
+    "hostname",
+    "device_vendor",
+    "device_product",
+    "dns_query_name",
+    "dns_query_type",
+    "dns_response_code",
+    "windows_event",
+})
+
 
 def _flatten(data: dict, parent: str = "") -> dict:
     """Turn {"extensions": {"src": "1.1.1.1"}} into {"extensions.src": "1.1.1.1"}."""
@@ -33,6 +56,14 @@ def _flatten(data: dict, parent: str = "") -> dict:
         else:
             flat[new_key] = value
     return flat
+
+
+def _has_mapped_value(field: str, value: object) -> bool:
+    if field not in MAPPED_FIELDS or value is None:
+        return False
+    if isinstance(value, str) and not value.strip():
+        return False
+    return field != "severity_id" or value != 0
 
 
 def _json_alias_value(schema_field: str, value):
@@ -50,6 +81,18 @@ def _json_alias_value(schema_field: str, value):
     if isinstance(value, str) and value.strip():
         return value
     return None
+
+
+def _json_auth_outcome(value: object) -> str | None:
+    if not isinstance(value, str):
+        return None
+    return {
+        "success": "success",
+        "successful": "success",
+        "succeeded": "success",
+        "failure": "failure",
+        "failed": "failure",
+    }.get(value.strip().casefold())
 
 
 def load_mapping(source_format: str) -> dict:
@@ -87,7 +130,32 @@ def normalize(
 
     # Copy each mapped field across, if the log actually had it
     for schema_field, source_key in mapping["fields"].items():
-        if source_key in flat:
+        if fmt == "json" and schema_field == "auth_outcome":
+            if source_key in flat:
+                outcome = _json_auth_outcome(flat[source_key])
+                if outcome is not None:
+                    values[schema_field] = outcome
+                    used.add(source_key)
+            continue
+        if fmt == "json" and schema_field in {"auth_method", "auth_service"}:
+            if source_key in flat and isinstance(flat[source_key], str):
+                value = flat[source_key]
+                if value.strip():
+                    values[schema_field] = value
+                    used.add(source_key)
+            continue
+
+        structured_value = parsed.get(source_key)
+        if isinstance(structured_value, (dict, list)):
+            values[schema_field] = structured_value
+            used.add(source_key)
+            used.update(
+                key for key in flat
+                if key == source_key
+                or key.startswith(f"{source_key}.")
+                or key.startswith(f"{source_key}[")
+            )
+        elif source_key in flat:
             values[schema_field] = flat[source_key]
             used.add(source_key)
 
@@ -121,16 +189,8 @@ def normalize(
     # Whatever we didn't use is kept, so no information is lost
     unmapped = {k: v for k, v in flat.items() if k not in used}
 
-    quality_status = parsed.get("quality_status", "normalized")
     parser_confidence = parsed.get("parser_confidence")
     message = values.get("message")
-    if (
-        fmt == "json"
-        and not values
-        and parsed.get("record_type", "event") != "control"
-        and quality_status == "normalized"
-    ):
-        quality_status = "parsed_unmapped"
     field_keys = [key for key in flat if key.startswith("fields.")]
     column_only = (
         fmt in {"delimited", "key_value"}
@@ -148,6 +208,15 @@ def normalize(
             parser_confidence = min(parser_confidence, 0.4)
         message = raw_payload
     values.pop("message", None)
+    if parsed.get("record_type", "event") == "control":
+        processing_state = "parsed"
+        quality_status = "control"
+    elif any(_has_mapped_value(field, value) for field, value in values.items()):
+        processing_state = "mapped"
+        quality_status = "mapped"
+    else:
+        processing_state = "parsed_unmapped"
+        quality_status = "parsed_unmapped"
 
     return NormalizedEvent(
         bronze_id=parsed["bronze_id"],
@@ -157,6 +226,7 @@ def normalize(
         parser_name=parsed.get("parser_name"),
         parser_confidence=parser_confidence,
         parser_evidence=parsed.get("parser_evidence"),
+        processing_state=processing_state,
         quality_status=quality_status,
         warnings=parsed.get("warnings", []),
         record_type=parsed.get("record_type", "event"),

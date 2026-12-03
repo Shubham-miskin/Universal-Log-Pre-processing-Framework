@@ -2,6 +2,7 @@
 Syslog native parser — handles both RFC 5424 (modern) and RFC 3164
 (older BSD-style) messages, since real-world devices emit both.
 """
+import ipaddress
 import re
 
 # RFC 5424: <PRI>VERSION TIMESTAMP HOSTNAME APP-NAME PROCID MSGID MSG
@@ -19,15 +20,21 @@ RFC3164_PATTERN = re.compile(
     r"(?P<hostname>\S+)\s(?P<tag>[^:]+):\s*(?P<msg>.*)$"
 )
 
+OPENSSH_APP_PATTERN = re.compile(r"^sshd(?:\([^)]*\))?(?:\[\d+\])?$")
 OPENSSH_AUTH_PATTERN = re.compile(
-    r"^(?P<result>Accepted|Failed)\s+\S+\s+for\s+"
+    r"^(?P<result>Accepted|Failed)\s+(?P<method>\S+)\s+for\s+"
     r"(?:(?:invalid user)\s+)?(?P<user>\S+)\s+from\s+"
     r"(?P<src_ip>\S+)(?:\s+port\s+(?P<src_port>\d+))?"
 )
 OPENSSH_INVALID_USER_PATTERN = re.compile(
     r"^Invalid user\s+(?P<user>\S+)\s+from\s+(?P<src_ip>\S+)"
+    r"(?:\s+port\s+(?P<src_port>\d+))?"
 )
-OPENSSH_RHOST_PATTERN = re.compile(r"(?:^|\s)rhost=(?P<src_ip>\S+)")
+OPENSSH_RHOST_PATTERN = re.compile(r"(?:^|\s)rhost=(?P<src_ip>[^;\s]+)")
+OPENSSH_USER_PATTERN = re.compile(r"(?:^|[;\s])user=(?P<user>[^;\s]+)")
+PAM_AUTH_FAILURE_PATTERN = re.compile(
+    r"(?:^|:\s*)authentication failure(?:[;:]|$)"
+)
 
 
 def _decode_priority(pri: int) -> dict:
@@ -42,7 +49,7 @@ def _decode_priority(pri: int) -> dict:
 
 
 def _openssh_fields(app_name: str, message: str) -> dict:
-    if not app_name.startswith("sshd"):
+    if not OPENSSH_APP_PATTERN.fullmatch(app_name):
         return {}
 
     match = OPENSSH_AUTH_PATTERN.match(message)
@@ -50,9 +57,14 @@ def _openssh_fields(app_name: str, message: str) -> dict:
         fields = match.groupdict()
         result = {
             "user": fields["user"],
-            "src_ip": fields["src_ip"],
             "action": "allowed" if fields["result"] == "Accepted" else "denied",
+            "auth_outcome": (
+                "success" if fields["result"] == "Accepted" else "failure"
+            ),
+            "auth_method": fields["method"],
+            "auth_service": "sshd",
         }
+        _add_auth_source_address(result, fields["src_ip"])
         if fields["src_port"] is not None:
             port = int(fields["src_port"])
             if 0 <= port <= 65535:
@@ -61,17 +73,43 @@ def _openssh_fields(app_name: str, message: str) -> dict:
 
     match = OPENSSH_INVALID_USER_PATTERN.match(message)
     if match:
-        return {
+        fields = match.groupdict()
+        result = {
             "user": match.group("user"),
-            "src_ip": match.group("src_ip"),
             "action": "denied",
+            "auth_outcome": "failure",
+            "auth_service": "sshd",
         }
+        _add_auth_source_address(result, fields["src_ip"])
+        if fields["src_port"] is not None:
+            port = int(fields["src_port"])
+            if 0 <= port <= 65535:
+                result["src_port"] = port
+        return result
 
-    if message.startswith("authentication failure"):
+    if PAM_AUTH_FAILURE_PATTERN.search(message):
+        result = {
+            "action": "denied",
+            "auth_outcome": "failure",
+            "auth_service": "sshd",
+        }
+        user_match = OPENSSH_USER_PATTERN.search(message)
+        if user_match:
+            result["user"] = user_match.group("user")
         match = OPENSSH_RHOST_PATTERN.search(message)
         if match and match.group("src_ip") != "-":
-            return {"src_ip": match.group("src_ip"), "action": "denied"}
+            _add_auth_source_address(result, match.group("src_ip"))
+        return result
     return {}
+
+
+def _add_auth_source_address(fields: dict, address: str) -> None:
+    try:
+        ipaddress.ip_address(address)
+    except ValueError:
+        fields["auth_source_address_raw"] = address
+    else:
+        fields["src_ip"] = address
 
 
 def parse_syslog(raw_line: str, bronze_id: str) -> dict:
@@ -96,6 +134,7 @@ def parse_syslog(raw_line: str, bronze_id: str) -> dict:
             "procid": fields["procid"],
             "msgid": fields["msgid"],
             "message": fields["msg"],
+            **_openssh_fields(fields["app_name"], fields["msg"]),
         }
 
     match = RFC3164_PATTERN.match(line)

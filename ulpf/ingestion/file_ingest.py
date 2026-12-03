@@ -23,6 +23,7 @@ from itertools import islice
 from pathlib import Path
 
 from ulpf.classifier.format_detector import classify
+from ulpf.file_security import is_link_or_junction
 from ulpf.orchestrator.pipeline import process_line, process_record
 from ulpf.orchestrator.sources import get_source_config
 import ulpf.events.writer as events_writer
@@ -97,6 +98,8 @@ def _ingest_file(
 ) -> dict:
     """Run every line of one file through the pipeline and return a summary."""
     path = Path(path)
+    if is_link_or_junction(path):
+        raise ValueError("Input file must not be a symbolic link or junction")
     if not path.is_file():
         raise FileNotFoundError(f"File not found: {path}")
     source = source_name or path.stem
@@ -111,6 +114,7 @@ def _ingest_file(
 
     counts, formats, reasons = Counter(), Counter(), Counter()
     parsers, quality_statuses, field_counts = Counter(), Counter(), Counter()
+    processing_state_counts, processing_stage_counts = Counter(), Counter()
     seen_hashes: set[str] = set()
     persistent_dedup = (
         DedupIndex(dedup_index_path)
@@ -159,35 +163,53 @@ def _ingest_file(
                             save_checkpoint(checkpoint, path, source, line_number + 1)
                         continue
                 if deduplicate:
-                        digest = hashlib.sha256(line.encode("utf-8")).hexdigest()
-                        duplicate = digest in seen_hashes
-                        if persistent_dedup:
-                            duplicate = duplicate or dedup.contains(source, line)
-                        if duplicate:
-                            counts["duplicate"] += 1
-                            if checkpoint:
-                                save_checkpoint(checkpoint, path, source, line_number + 1)
-                            continue
-                        seen_hashes.add(digest)
+                    digest = hashlib.sha256(line.encode("utf-8")).hexdigest()
+                    duplicate = digest in seen_hashes
+                    if persistent_dedup:
+                        duplicate = duplicate or dedup.contains(source, line)
+                    if duplicate:
+                        counts["duplicate"] += 1
+                        if checkpoint:
+                            save_checkpoint(checkpoint, path, source, line_number + 1)
+                        continue
+                    seen_hashes.add(digest)
+                processing_stage_counts["accepted"] += 1
                 if input_line.error:
-                        write_quarantine_event(
-                            str(uuid.uuid4()),
-                            line,
-                            "input",
-                            input_line.error,
-                            source,
-                        )
-                        result = {
-                            "status": "quarantined",
-                            "quality_status": "quarantined",
-                            "format": "unknown",
-                            "stage": "input",
-                            "reason": input_line.error,
-                        }
+                    write_quarantine_event(
+                        str(uuid.uuid4()),
+                        line,
+                        "input",
+                        input_line.error,
+                        source,
+                        "accepted",
+                    )
+                    result = {
+                        "status": "quarantined",
+                        "quality_status": "quarantined",
+                        "processing_state": "accepted",
+                        "format": "unknown",
+                        "stage": "input",
+                        "reason": input_line.error,
+                    }
                 else:
-                        result = process_line(line, source, context=context, event_writer=event_writer.write)
+                    result = process_line(
+                        line,
+                        source,
+                        context=context,
+                        event_writer=event_writer.write,
+                    )
                 if persistent_dedup:
-                        dedup.add(source, line)
+                    dedup.add(source, line)
+                processing_state = result.get("processing_state", "accepted")
+                processing_state_counts[processing_state] += 1
+                if processing_state != "accepted":
+                    processing_stage_counts["parsed"] += 1
+                if processing_state in {"mapped", "semantically_validated"}:
+                    processing_stage_counts["mapped"] += 1
+                if processing_state == "semantically_validated":
+                    processing_stage_counts["semantically_validated"] += 1
+                if processing_state == "parsed_unmapped":
+                    processing_stage_counts["parsed_unmapped"] += 1
                 counts[result["status"]] += 1
                 formats[result["format"]] += 1
                 if result.get("parser_name"):
@@ -210,6 +232,19 @@ def _ingest_file(
         checkpoint.unlink(missing_ok=True)
 
     done = counts["normalized"] + counts["quarantined"]
+    state_names = (
+        "accepted",
+        "parsed",
+        "mapped",
+        "semantically_validated",
+        "parsed_unmapped",
+    )
+    stage_summary = {
+        state: processing_stage_counts[state] for state in state_names
+    }
+    terminal_state_summary = {
+        state: processing_state_counts[state] for state in state_names
+    }
     summary = {"file": str(path), "source": source, "profile": profile_note,
             "run_id": run_id, "input_bytes": path.stat().st_size,
             "input_lines": counts["input"],
@@ -218,7 +253,13 @@ def _ingest_file(
             "duplicates": counts["duplicate"],
             "normalized": counts["normalized"], "quarantined": counts["quarantined"],
             "accepted": counts["normalized"],
-            "semantically_normalized": quality_statuses["normalized"],
+            "parsed": stage_summary["parsed"],
+            "mapped": stage_summary["mapped"],
+            "semantically_validated": stage_summary["semantically_validated"],
+            "parsed_unmapped": stage_summary["parsed_unmapped"],
+            "semantically_normalized": stage_summary["semantically_validated"],
+            "processing_stage_counts": stage_summary,
+            "processing_state_counts": terminal_state_summary,
             "formats": dict(formats),
             "parsers": dict(parsers),
             "quality_statuses": dict(quality_statuses),
@@ -357,8 +398,20 @@ def ingest_path(
 ) -> list[dict]:
     """A file, or every .log/.txt file in a folder (each file's name is its source name unless one is given)."""
     path = Path(path)
+    if is_link_or_junction(path):
+        raise ValueError("Input path must not be a symbolic link or junction")
     if path.is_dir():
-        files = [p for p in sorted(path.iterdir()) if p.is_file() and p.suffix.lower() in LOG_SUFFIXES]
+        input_root = path.resolve(strict=True)
+        files = []
+        for candidate in sorted(path.iterdir()):
+            if candidate.suffix.lower() not in LOG_SUFFIXES:
+                continue
+            if is_link_or_junction(candidate):
+                raise ValueError("Input directory contains a symbolic link or junction")
+            if candidate.is_file():
+                if candidate.resolve(strict=True).parent != input_root:
+                    raise ValueError("Input file resolves outside the selected input directory")
+                files.append(candidate)
         if not files:
             raise FileNotFoundError(f"No .log or .txt files in {path}")
         return [
@@ -390,8 +443,12 @@ def print_summary(s: dict) -> None:
     print(f"  lines:        {s['lines']}  (blank lines skipped: {s['blank']})")
     print(f"  duplicates:   {s['duplicates']}")
     print(f"  accepted:     {s['accepted']}")
-    print(f"  semantic:     {s['semantically_normalized']} normalized")
+    print(f"  parsed:       {s['parsed']}")
+    print(f"  mapped:       {s['mapped']}")
+    print(f"  semantic:     {s['semantically_validated']} validated")
+    print(f"  unmapped:     {s['parsed_unmapped']} parsed but unmapped")
     print(f"  quarantined:  {s['quarantined']}")
+    print(f"  states:       {s['processing_state_counts']}")
     print(f"  formats:      {s['formats']}")
     if s.get("parsers"):
         print(f"  parsers:      {s['parsers']}")

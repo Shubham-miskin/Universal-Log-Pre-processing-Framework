@@ -1,14 +1,23 @@
 """Atomic checkpoint persistence for resumable file ingestion."""
+import io
 import json
-import os
 from pathlib import Path
+
+from ulpf.file_security import (
+    atomic_write_private,
+    is_link_or_junction,
+    open_input_file,
+)
 
 
 def load_checkpoint(path: Path, input_path: Path, source_name: str) -> int:
+    if is_link_or_junction(path):
+        raise OSError("Refusing symbolic-link or junction checkpoint")
     if not path.exists():
         return 0
-    with open(path, encoding="utf-8") as handle:
-        checkpoint = json.load(handle)
+    with open_input_file(path) as raw_handle:
+        with io.TextIOWrapper(raw_handle, encoding="utf-8") as handle:
+            checkpoint = json.load(handle)
     stat = input_path.stat()
     if (
         checkpoint.get("path") != str(input_path.resolve())
@@ -29,10 +38,4 @@ def save_checkpoint(path: Path, input_path: Path, source_name: str, next_line: i
         "mtime_ns": stat.st_mtime_ns,
         "next_line": next_line,
     }
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(temporary, "w", encoding="utf-8") as handle:
-        json.dump(record, handle)
-        handle.flush()
-        os.fsync(handle.fileno())
-    os.replace(temporary, path)
+    atomic_write_private(path, lambda handle: json.dump(record, handle))
