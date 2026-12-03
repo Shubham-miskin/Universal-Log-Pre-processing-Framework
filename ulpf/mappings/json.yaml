@@ -1,0 +1,6 @@
+# Generic JSON mapping for sources without a source-specific schema.
+# All fields remain in "unmapped" so unfamiliar JSON is accepted losslessly.
+source_format: json
+category: other
+
+fields: {}

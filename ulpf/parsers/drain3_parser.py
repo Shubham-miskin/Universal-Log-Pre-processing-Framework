@@ -74,6 +74,7 @@ def parse_drain3(raw_line: str, bronze_id: str, source_name: str = "default",
     return {
         "bronze_id": bronze_id,
         "format": "unknown",
+        "parser_name": "drain3",
         "template_id": result["cluster_id"],
         "template": template,
         "parameters": parameters,

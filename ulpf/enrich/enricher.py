@@ -1,5 +1,5 @@
 """
-Gold layer enrichment: adds context to a normalized event.
+Enrichment: adds context to a normalized event.
 Everything here works offline, which keeps it air-gap friendly.
 """
 import ipaddress
@@ -62,7 +62,7 @@ def mitre_tags(event: NormalizedEvent) -> list[dict]:
 
 
 def enrich(event: NormalizedEvent) -> dict:
-    """Build the Gold record: the full normalized event plus an 'enrichment' block."""
+    """Build the final event record with an 'enrichment' block."""
     record = event.model_dump(exclude_none=True)
     enrichment = {
         "src_ip_scope": ip_scope(event.src_ip),
@@ -74,4 +74,3 @@ def enrich(event: NormalizedEvent) -> dict:
     record["enrichment"] = {k: v for k, v in enrichment.items() if v is not None}
     record["enrichment"]["mitre"] = mitre_tags(event)
     return record
-

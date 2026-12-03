@@ -1,0 +1,14 @@
+source_format: key_value
+category: other
+
+fields:
+  time: fields.date
+  src_ip: fields.srcip
+  src_port: fields.srcport
+  dst_ip: fields.dstip
+  dst_port: fields.dstport
+  protocol: fields.proto
+  action: fields.action
+  hostname: fields.devname
+  device_vendor: fields.vendor
+  device_product: fields.product

@@ -1,0 +1,23 @@
+# Air-gapped by construction: network_mode "none" gives the container no network at all.
+# Config files are mounted from the host, so a new log source is added by editing YAML on
+# the host, with no rebuild.
+#
+# Example:
+#   docker compose run --rm ulpf ingest --path data/loghub/Linux_2k.log --source linux-compose
+services:
+  ulpf:
+    build: .
+    image: ulpf:latest
+    network_mode: "none"
+    volumes:
+      - ./data:/app/data
+      - ./ulpf/sources.yaml:/app/ulpf/sources.yaml:ro
+      - ./ulpf/mappings:/app/ulpf/mappings:ro
+      - ./ulpf/enrich/mitre_rules.yaml:/app/ulpf/enrich/mitre_rules.yaml:ro
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

@@ -1,0 +1,15 @@
+source_format: http_access
+category: network_activity
+
+fields:
+  time: timestamp
+  src_ip: client_ip
+  activity: method
+  message: request_line
+  http_method: method
+  http_request_uri: request_uri
+  http_version: http_version
+  http_status_code: status_code
+  http_response_bytes: response_bytes
+  http_referrer: referrer
+  http_user_agent: user_agent

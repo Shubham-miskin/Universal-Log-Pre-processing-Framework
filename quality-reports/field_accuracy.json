@@ -1,0 +1,3492 @@
+{
+  "evaluation_state_counts": {
+    "accepted": 0,
+    "mapped": 4,
+    "parsed": 4,
+    "parsed_unmapped": 5,
+    "semantically_validated": 23
+  },
+  "fixture_count": 36,
+  "generic_common_field_metrics": {
+    "controls_excluded_from_field_metrics": 4,
+    "evaluated_records": 32,
+    "exact_field_value_accuracy": 1.0,
+    "expected_unmapped_fixtures": 14,
+    "expected_unmapped_preservation_accuracy": 1.0,
+    "expected_unmapped_preserved": 14,
+    "failed_fixtures": 0,
+    "field_coverage": 1.0,
+    "fixtures": 36,
+    "fn": 0,
+    "fp": 0,
+    "optional_field_accuracy": null,
+    "optional_field_coverage": 0.0,
+    "optional_fields_exact": 0,
+    "optional_fields_incorrect": 0,
+    "optional_fields_present": 0,
+    "optional_fields_total": 1,
+    "parser_identification_accuracy": 1.0,
+    "parser_matches": 36,
+    "precision": 1.0,
+    "quality_matches": 36,
+    "raw_payload_preservation_accuracy": 1.0,
+    "raw_payloads_preserved": 36,
+    "recall": 1.0,
+    "semantically_validated": 23,
+    "tp": 151
+  },
+  "per_field": {
+    "generic_common": {
+      "action": {
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 4
+      },
+      "activity": {
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 14
+      },
+      "category": {
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 27
+      },
+      "dst_ip": {
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 7
+      },
+      "dst_port": {
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 7
+      },
+      "hostname": {
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 12
+      },
+      "message": {
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 9
+      },
+      "protocol": {
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 7
+      },
+      "severity_id": {
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 5
+      },
+      "src_ip": {
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 20
+      },
+      "src_port": {
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 10
+      },
+      "time": {
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 21
+      },
+      "user": {
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 8
+      }
+    },
+    "generic_common_optional": {
+      "src_port": {
+        "optional_field_accuracy": null,
+        "optional_field_coverage": 0.0,
+        "optional_fields_exact": 0,
+        "optional_fields_incorrect": 0,
+        "optional_fields_present": 0,
+        "optional_fields_total": 1
+      }
+    },
+    "source_specific": {
+      "authentication_json": {
+        "authentication_method": {
+          "exact_field_value_accuracy": null,
+          "field_coverage": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tp": 0
+        },
+        "outcome": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 2
+        },
+        "service_name": {
+          "exact_field_value_accuracy": null,
+          "field_coverage": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tp": 0
+        },
+        "source_address": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 4
+        },
+        "username": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 4
+        }
+      },
+      "dns_zeek": {
+        "query_name": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 6
+        },
+        "query_type": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 6
+        },
+        "response_code": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 0.833333,
+          "fn": 1,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.833333,
+          "tp": 5
+        }
+      },
+      "firewall_csv": {
+        "disposition": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        },
+        "source_address": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        }
+      },
+      "http_access": {
+        "method": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 4
+        },
+        "referrer": {
+          "exact_field_value_accuracy": null,
+          "field_coverage": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tp": 0
+        },
+        "request_uri": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 4
+        },
+        "response_bytes": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 0.75,
+          "fn": 1,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.75,
+          "tp": 3
+        },
+        "status_code": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 4
+        },
+        "user_agent": {
+          "exact_field_value_accuracy": null,
+          "field_coverage": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tp": 0
+        }
+      },
+      "linux_syslog": {
+        "process": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        }
+      },
+      "openssh": {
+        "authentication_method": {
+          "exact_field_value_accuracy": null,
+          "field_coverage": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tp": 0
+        },
+        "outcome": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 4
+        },
+        "source_address": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 4
+        },
+        "username": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 4
+        }
+      },
+      "windows_event_xml": {
+        "computer": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 6
+        },
+        "event_data.BootType": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        },
+        "event_data.EmptyValue": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        },
+        "event_data.ExceptionCode": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        },
+        "event_data.FailureReason": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        },
+        "event_data.LogonType": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        },
+        "event_data.ServiceName": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        },
+        "event_data.TargetUserName": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 2
+        },
+        "event_id": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 6
+        },
+        "provider": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 6
+        }
+      },
+      "zeek_conn": {
+        "originator_ip": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        },
+        "responder_ip": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        },
+        "transport_protocol": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        }
+      }
+    },
+    "source_specific_optional": {
+      "authentication_json": {
+        "authentication_method": {
+          "optional_field_accuracy": 1.0,
+          "optional_field_coverage": 1.0,
+          "optional_fields_exact": 1,
+          "optional_fields_incorrect": 0,
+          "optional_fields_present": 1,
+          "optional_fields_total": 1
+        },
+        "service_name": {
+          "optional_field_accuracy": 1.0,
+          "optional_field_coverage": 1.0,
+          "optional_fields_exact": 1,
+          "optional_fields_incorrect": 0,
+          "optional_fields_present": 1,
+          "optional_fields_total": 1
+        }
+      },
+      "dns_zeek": {},
+      "drain3_fallback": {},
+      "firewall_csv": {},
+      "http_access": {
+        "protocol_version": {
+          "optional_field_accuracy": 1.0,
+          "optional_field_coverage": 1.0,
+          "optional_fields_exact": 4,
+          "optional_fields_incorrect": 0,
+          "optional_fields_present": 4,
+          "optional_fields_total": 4
+        },
+        "referrer": {
+          "optional_field_accuracy": 1.0,
+          "optional_field_coverage": 1.0,
+          "optional_fields_exact": 2,
+          "optional_fields_incorrect": 0,
+          "optional_fields_present": 2,
+          "optional_fields_total": 2
+        },
+        "user_agent": {
+          "optional_field_accuracy": 1.0,
+          "optional_field_coverage": 1.0,
+          "optional_fields_exact": 2,
+          "optional_fields_incorrect": 0,
+          "optional_fields_present": 2,
+          "optional_fields_total": 2
+        }
+      },
+      "json_generic_invalid": {},
+      "linux_syslog": {},
+      "openssh": {
+        "authentication_method": {
+          "optional_field_accuracy": 1.0,
+          "optional_field_coverage": 1.0,
+          "optional_fields_exact": 2,
+          "optional_fields_incorrect": 0,
+          "optional_fields_present": 2,
+          "optional_fields_total": 2
+        },
+        "service_name": {
+          "optional_field_accuracy": 1.0,
+          "optional_field_coverage": 1.0,
+          "optional_fields_exact": 4,
+          "optional_fields_incorrect": 0,
+          "optional_fields_present": 4,
+          "optional_fields_total": 4
+        }
+      },
+      "windows_event_xml": {},
+      "zeek_conn": {}
+    }
+  },
+  "per_source": {
+    "authentication_json": {
+      "evaluated_records": 4,
+      "fixtures": 4,
+      "generic_common_fields": {
+        "evaluated_records": 4,
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fixtures": 4,
+        "fn": 0,
+        "fp": 0,
+        "optional_field_accuracy": null,
+        "optional_field_coverage": null,
+        "optional_fields_exact": 0,
+        "optional_fields_incorrect": 0,
+        "optional_fields_present": 0,
+        "optional_fields_total": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 16
+      },
+      "parser_matches": 4,
+      "quality_matches": 4,
+      "semantically_validated": 2,
+      "source_field_results": {
+        "authentication_method": {
+          "exact_field_value_accuracy": null,
+          "field_coverage": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tp": 0
+        },
+        "outcome": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 2
+        },
+        "service_name": {
+          "exact_field_value_accuracy": null,
+          "field_coverage": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tp": 0
+        },
+        "source_address": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 4
+        },
+        "username": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 4
+        }
+      },
+      "source_optional_field_results": {
+        "authentication_method": {
+          "optional_field_accuracy": 1.0,
+          "optional_field_coverage": 1.0,
+          "optional_fields_exact": 1,
+          "optional_fields_incorrect": 0,
+          "optional_fields_present": 1,
+          "optional_fields_total": 1
+        },
+        "service_name": {
+          "optional_field_accuracy": 1.0,
+          "optional_field_coverage": 1.0,
+          "optional_fields_exact": 1,
+          "optional_fields_incorrect": 0,
+          "optional_fields_present": 1,
+          "optional_fields_total": 1
+        }
+      },
+      "source_specific_fields": {
+        "evaluated_records": 4,
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fixtures": 4,
+        "fn": 0,
+        "fp": 0,
+        "optional_field_accuracy": 1.0,
+        "optional_field_coverage": 1.0,
+        "optional_fields_exact": 2,
+        "optional_fields_incorrect": 0,
+        "optional_fields_present": 2,
+        "optional_fields_total": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 10
+      }
+    },
+    "dns_zeek": {
+      "evaluated_records": 6,
+      "fixtures": 8,
+      "generic_common_fields": {
+        "evaluated_records": 6,
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fixtures": 8,
+        "fn": 0,
+        "fp": 0,
+        "optional_field_accuracy": null,
+        "optional_field_coverage": null,
+        "optional_fields_exact": 0,
+        "optional_fields_incorrect": 0,
+        "optional_fields_present": 0,
+        "optional_fields_total": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 42
+      },
+      "parser_matches": 8,
+      "quality_matches": 8,
+      "semantically_validated": 4,
+      "source_field_results": {
+        "query_name": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 6
+        },
+        "query_type": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 6
+        },
+        "response_code": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 0.833333,
+          "fn": 1,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.833333,
+          "tp": 5
+        }
+      },
+      "source_optional_field_results": {},
+      "source_specific_fields": {
+        "evaluated_records": 6,
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 0.944444,
+        "fixtures": 8,
+        "fn": 1,
+        "fp": 0,
+        "optional_field_accuracy": null,
+        "optional_field_coverage": null,
+        "optional_fields_exact": 0,
+        "optional_fields_incorrect": 0,
+        "optional_fields_present": 0,
+        "optional_fields_total": 0,
+        "precision": 1.0,
+        "recall": 0.944444,
+        "tp": 17
+      }
+    },
+    "drain3_fallback": {
+      "evaluated_records": 4,
+      "fixtures": 4,
+      "generic_common_fields": {
+        "evaluated_records": 4,
+        "exact_field_value_accuracy": null,
+        "field_coverage": null,
+        "fixtures": 4,
+        "fn": 0,
+        "fp": 0,
+        "optional_field_accuracy": null,
+        "optional_field_coverage": null,
+        "optional_fields_exact": 0,
+        "optional_fields_incorrect": 0,
+        "optional_fields_present": 0,
+        "optional_fields_total": 0,
+        "precision": null,
+        "recall": null,
+        "tp": 0
+      },
+      "parser_matches": 4,
+      "quality_matches": 4,
+      "semantically_validated": 0,
+      "source_field_results": {},
+      "source_optional_field_results": {},
+      "source_specific_fields": {
+        "evaluated_records": 4,
+        "exact_field_value_accuracy": null,
+        "field_coverage": null,
+        "fixtures": 4,
+        "fn": 0,
+        "fp": 0,
+        "optional_field_accuracy": null,
+        "optional_field_coverage": null,
+        "optional_fields_exact": 0,
+        "optional_fields_incorrect": 0,
+        "optional_fields_present": 0,
+        "optional_fields_total": 0,
+        "precision": null,
+        "recall": null,
+        "tp": 0
+      }
+    },
+    "firewall_csv": {
+      "evaluated_records": 1,
+      "fixtures": 1,
+      "generic_common_fields": {
+        "evaluated_records": 1,
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fixtures": 1,
+        "fn": 0,
+        "fp": 0,
+        "optional_field_accuracy": null,
+        "optional_field_coverage": null,
+        "optional_fields_exact": 0,
+        "optional_fields_incorrect": 0,
+        "optional_fields_present": 0,
+        "optional_fields_total": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 5
+      },
+      "parser_matches": 1,
+      "quality_matches": 1,
+      "semantically_validated": 1,
+      "source_field_results": {
+        "disposition": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        },
+        "source_address": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        }
+      },
+      "source_optional_field_results": {},
+      "source_specific_fields": {
+        "evaluated_records": 1,
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fixtures": 1,
+        "fn": 0,
+        "fp": 0,
+        "optional_field_accuracy": null,
+        "optional_field_coverage": null,
+        "optional_fields_exact": 0,
+        "optional_fields_incorrect": 0,
+        "optional_fields_present": 0,
+        "optional_fields_total": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 2
+      }
+    },
+    "http_access": {
+      "evaluated_records": 4,
+      "fixtures": 4,
+      "generic_common_fields": {
+        "evaluated_records": 4,
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fixtures": 4,
+        "fn": 0,
+        "fp": 0,
+        "optional_field_accuracy": null,
+        "optional_field_coverage": null,
+        "optional_fields_exact": 0,
+        "optional_fields_incorrect": 0,
+        "optional_fields_present": 0,
+        "optional_fields_total": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 20
+      },
+      "parser_matches": 4,
+      "quality_matches": 4,
+      "semantically_validated": 4,
+      "source_field_results": {
+        "method": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 4
+        },
+        "protocol_version": {
+          "exact_field_value_accuracy": null,
+          "field_coverage": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tp": 0
+        },
+        "referrer": {
+          "exact_field_value_accuracy": null,
+          "field_coverage": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tp": 0
+        },
+        "request_uri": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 4
+        },
+        "response_bytes": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 0.75,
+          "fn": 1,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.75,
+          "tp": 3
+        },
+        "status_code": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 4
+        },
+        "user_agent": {
+          "exact_field_value_accuracy": null,
+          "field_coverage": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tp": 0
+        }
+      },
+      "source_optional_field_results": {
+        "protocol_version": {
+          "optional_field_accuracy": 1.0,
+          "optional_field_coverage": 1.0,
+          "optional_fields_exact": 4,
+          "optional_fields_incorrect": 0,
+          "optional_fields_present": 4,
+          "optional_fields_total": 4
+        },
+        "referrer": {
+          "optional_field_accuracy": 1.0,
+          "optional_field_coverage": 1.0,
+          "optional_fields_exact": 2,
+          "optional_fields_incorrect": 0,
+          "optional_fields_present": 2,
+          "optional_fields_total": 2
+        },
+        "user_agent": {
+          "optional_field_accuracy": 1.0,
+          "optional_field_coverage": 1.0,
+          "optional_fields_exact": 2,
+          "optional_fields_incorrect": 0,
+          "optional_fields_present": 2,
+          "optional_fields_total": 2
+        }
+      },
+      "source_specific_fields": {
+        "evaluated_records": 4,
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 0.9375,
+        "fixtures": 4,
+        "fn": 1,
+        "fp": 0,
+        "optional_field_accuracy": 1.0,
+        "optional_field_coverage": 1.0,
+        "optional_fields_exact": 8,
+        "optional_fields_incorrect": 0,
+        "optional_fields_present": 8,
+        "optional_fields_total": 8,
+        "precision": 1.0,
+        "recall": 0.9375,
+        "tp": 15
+      }
+    },
+    "json_generic_invalid": {
+      "evaluated_records": 1,
+      "fixtures": 1,
+      "generic_common_fields": {
+        "evaluated_records": 1,
+        "exact_field_value_accuracy": null,
+        "field_coverage": null,
+        "fixtures": 1,
+        "fn": 0,
+        "fp": 0,
+        "optional_field_accuracy": null,
+        "optional_field_coverage": null,
+        "optional_fields_exact": 0,
+        "optional_fields_incorrect": 0,
+        "optional_fields_present": 0,
+        "optional_fields_total": 0,
+        "precision": null,
+        "recall": null,
+        "tp": 0
+      },
+      "parser_matches": 1,
+      "quality_matches": 1,
+      "semantically_validated": 0,
+      "source_field_results": {},
+      "source_optional_field_results": {},
+      "source_specific_fields": {
+        "evaluated_records": 1,
+        "exact_field_value_accuracy": null,
+        "field_coverage": null,
+        "fixtures": 1,
+        "fn": 0,
+        "fp": 0,
+        "optional_field_accuracy": null,
+        "optional_field_coverage": null,
+        "optional_fields_exact": 0,
+        "optional_fields_incorrect": 0,
+        "optional_fields_present": 0,
+        "optional_fields_total": 0,
+        "precision": null,
+        "recall": null,
+        "tp": 0
+      }
+    },
+    "linux_syslog": {
+      "evaluated_records": 1,
+      "fixtures": 1,
+      "generic_common_fields": {
+        "evaluated_records": 1,
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fixtures": 1,
+        "fn": 0,
+        "fp": 0,
+        "optional_field_accuracy": null,
+        "optional_field_coverage": 0.0,
+        "optional_fields_exact": 0,
+        "optional_fields_incorrect": 0,
+        "optional_fields_present": 0,
+        "optional_fields_total": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 5
+      },
+      "parser_matches": 1,
+      "quality_matches": 1,
+      "semantically_validated": 1,
+      "source_field_results": {
+        "process": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        }
+      },
+      "source_optional_field_results": {},
+      "source_specific_fields": {
+        "evaluated_records": 1,
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fixtures": 1,
+        "fn": 0,
+        "fp": 0,
+        "optional_field_accuracy": null,
+        "optional_field_coverage": null,
+        "optional_fields_exact": 0,
+        "optional_fields_incorrect": 0,
+        "optional_fields_present": 0,
+        "optional_fields_total": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 1
+      }
+    },
+    "openssh": {
+      "evaluated_records": 4,
+      "fixtures": 4,
+      "generic_common_fields": {
+        "evaluated_records": 4,
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fixtures": 4,
+        "fn": 0,
+        "fp": 0,
+        "optional_field_accuracy": null,
+        "optional_field_coverage": null,
+        "optional_fields_exact": 0,
+        "optional_fields_incorrect": 0,
+        "optional_fields_present": 0,
+        "optional_fields_total": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 35
+      },
+      "parser_matches": 4,
+      "quality_matches": 4,
+      "semantically_validated": 4,
+      "source_field_results": {
+        "authentication_method": {
+          "exact_field_value_accuracy": null,
+          "field_coverage": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tp": 0
+        },
+        "outcome": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 4
+        },
+        "service_name": {
+          "exact_field_value_accuracy": null,
+          "field_coverage": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tp": 0
+        },
+        "source_address": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 4
+        },
+        "username": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 4
+        }
+      },
+      "source_optional_field_results": {
+        "authentication_method": {
+          "optional_field_accuracy": 1.0,
+          "optional_field_coverage": 1.0,
+          "optional_fields_exact": 2,
+          "optional_fields_incorrect": 0,
+          "optional_fields_present": 2,
+          "optional_fields_total": 2
+        },
+        "service_name": {
+          "optional_field_accuracy": 1.0,
+          "optional_field_coverage": 1.0,
+          "optional_fields_exact": 4,
+          "optional_fields_incorrect": 0,
+          "optional_fields_present": 4,
+          "optional_fields_total": 4
+        }
+      },
+      "source_specific_fields": {
+        "evaluated_records": 4,
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fixtures": 4,
+        "fn": 0,
+        "fp": 0,
+        "optional_field_accuracy": 1.0,
+        "optional_field_coverage": 1.0,
+        "optional_fields_exact": 6,
+        "optional_fields_incorrect": 0,
+        "optional_fields_present": 6,
+        "optional_fields_total": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 12
+      }
+    },
+    "windows_event_xml": {
+      "evaluated_records": 6,
+      "fixtures": 6,
+      "generic_common_fields": {
+        "evaluated_records": 6,
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fixtures": 6,
+        "fn": 0,
+        "fp": 0,
+        "optional_field_accuracy": null,
+        "optional_field_coverage": null,
+        "optional_fields_exact": 0,
+        "optional_fields_incorrect": 0,
+        "optional_fields_present": 0,
+        "optional_fields_total": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 21
+      },
+      "parser_matches": 6,
+      "quality_matches": 6,
+      "semantically_validated": 6,
+      "source_field_results": {
+        "computer": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 6
+        },
+        "event_id": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 6
+        },
+        "provider": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 6
+        }
+      },
+      "source_optional_field_results": {},
+      "source_specific_fields": {
+        "evaluated_records": 6,
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fixtures": 6,
+        "fn": 0,
+        "fp": 0,
+        "optional_field_accuracy": null,
+        "optional_field_coverage": null,
+        "optional_fields_exact": 0,
+        "optional_fields_incorrect": 0,
+        "optional_fields_present": 0,
+        "optional_fields_total": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 26
+      }
+    },
+    "zeek_conn": {
+      "evaluated_records": 1,
+      "fixtures": 3,
+      "generic_common_fields": {
+        "evaluated_records": 1,
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fixtures": 3,
+        "fn": 0,
+        "fp": 0,
+        "optional_field_accuracy": null,
+        "optional_field_coverage": null,
+        "optional_fields_exact": 0,
+        "optional_fields_incorrect": 0,
+        "optional_fields_present": 0,
+        "optional_fields_total": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 7
+      },
+      "parser_matches": 3,
+      "quality_matches": 3,
+      "semantically_validated": 1,
+      "source_field_results": {
+        "originator_ip": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        },
+        "responder_ip": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        },
+        "transport_protocol": {
+          "exact_field_value_accuracy": 1.0,
+          "field_coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        }
+      },
+      "source_optional_field_results": {},
+      "source_specific_fields": {
+        "evaluated_records": 1,
+        "exact_field_value_accuracy": 1.0,
+        "field_coverage": 1.0,
+        "fixtures": 3,
+        "fn": 0,
+        "fp": 0,
+        "optional_field_accuracy": null,
+        "optional_field_coverage": null,
+        "optional_fields_exact": 0,
+        "optional_fields_incorrect": 0,
+        "optional_fields_present": 0,
+        "optional_fields_total": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 3
+      }
+    }
+  },
+  "pipeline_state_counts": {
+    "accepted": 0,
+    "mapped": 27,
+    "parsed": 4,
+    "parsed_unmapped": 5,
+    "semantically_validated": 0
+  },
+  "records": [
+    {
+      "actual_parser": "syslog_native",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "syslog_native",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 1,
+        "optional_tp": 0,
+        "required_fields_exact": 5,
+        "required_fields_present": 5,
+        "required_fields_total": 5,
+        "tp": 5
+      },
+      "field_results": {
+        "action": "null_or_missing",
+        "activity": "match",
+        "category": "match",
+        "hostname": "match",
+        "message": "match",
+        "src_ip": "null_or_missing",
+        "src_port": "optional_missing",
+        "time": "match",
+        "user": "null_or_missing"
+      },
+      "fixture_id": "linux-kernel-basic",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "process"
+      ],
+      "semantically_validated": true,
+      "source_family": "linux_syslog",
+      "source_name": "linux-syslog",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 1,
+        "required_fields_present": 1,
+        "required_fields_total": 1,
+        "tp": 1
+      },
+      "source_specific_field_results": {
+        "process": "match"
+      },
+      "unmapped_fields_asserted": false
+    },
+    {
+      "actual_parser": "syslog_native",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "syslog_native",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 9,
+        "required_fields_present": 9,
+        "required_fields_total": 9,
+        "tp": 9
+      },
+      "field_results": {
+        "action": "match",
+        "activity": "match",
+        "category": "match",
+        "dst_ip": "null_or_missing",
+        "dst_port": "null_or_missing",
+        "hostname": "match",
+        "message": "match",
+        "protocol": "null_or_missing",
+        "src_ip": "match",
+        "src_port": "match",
+        "time": "match",
+        "user": "match"
+      },
+      "fixture_id": "openssh-accepted-password",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "outcome",
+        "username",
+        "source_address"
+      ],
+      "semantically_validated": true,
+      "source_family": "openssh",
+      "source_name": "openssh-golden",
+      "source_specific_field_metrics": {
+        "optional_present": 2,
+        "optional_total": 2,
+        "optional_tp": 2,
+        "required_fields_exact": 3,
+        "required_fields_present": 3,
+        "required_fields_total": 3,
+        "tp": 3
+      },
+      "source_specific_field_results": {
+        "authentication_method": "optional_match",
+        "outcome": "match",
+        "service_name": "optional_match",
+        "source_address": "match",
+        "username": "match"
+      },
+      "unmapped_fields_asserted": false
+    },
+    {
+      "actual_parser": "syslog_native",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "syslog_native",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 9,
+        "required_fields_present": 9,
+        "required_fields_total": 9,
+        "tp": 9
+      },
+      "field_results": {
+        "action": "match",
+        "activity": "match",
+        "category": "match",
+        "dst_ip": "null_or_missing",
+        "dst_port": "null_or_missing",
+        "hostname": "match",
+        "message": "match",
+        "protocol": "null_or_missing",
+        "src_ip": "match",
+        "src_port": "match",
+        "time": "match",
+        "user": "match"
+      },
+      "fixture_id": "openssh-failed-password-ipv6",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "outcome",
+        "username",
+        "source_address"
+      ],
+      "semantically_validated": true,
+      "source_family": "openssh",
+      "source_name": "openssh-failed-golden",
+      "source_specific_field_metrics": {
+        "optional_present": 2,
+        "optional_total": 2,
+        "optional_tp": 2,
+        "required_fields_exact": 3,
+        "required_fields_present": 3,
+        "required_fields_total": 3,
+        "tp": 3
+      },
+      "source_specific_field_results": {
+        "authentication_method": "optional_match",
+        "outcome": "match",
+        "service_name": "optional_match",
+        "source_address": "match",
+        "username": "match"
+      },
+      "unmapped_fields_asserted": false
+    },
+    {
+      "actual_parser": "syslog_native",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "syslog_native",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 9,
+        "required_fields_present": 9,
+        "required_fields_total": 9,
+        "tp": 9
+      },
+      "field_results": {
+        "action": "match",
+        "activity": "match",
+        "category": "match",
+        "dst_ip": "null_or_missing",
+        "dst_port": "null_or_missing",
+        "hostname": "match",
+        "message": "match",
+        "protocol": "null_or_missing",
+        "src_ip": "match",
+        "src_port": "match",
+        "time": "match",
+        "user": "match"
+      },
+      "fixture_id": "openssh-invalid-user",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "outcome",
+        "username",
+        "source_address"
+      ],
+      "semantically_validated": true,
+      "source_family": "openssh",
+      "source_name": "openssh-invalid-user-golden",
+      "source_specific_field_metrics": {
+        "optional_present": 1,
+        "optional_total": 1,
+        "optional_tp": 1,
+        "required_fields_exact": 3,
+        "required_fields_present": 3,
+        "required_fields_total": 3,
+        "tp": 3
+      },
+      "source_specific_field_results": {
+        "authentication_method": "null_or_missing",
+        "outcome": "match",
+        "service_name": "optional_match",
+        "source_address": "match",
+        "username": "match"
+      },
+      "unmapped_fields_asserted": false
+    },
+    {
+      "actual_parser": "syslog_native",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "syslog_native",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 8,
+        "required_fields_present": 8,
+        "required_fields_total": 8,
+        "tp": 8
+      },
+      "field_results": {
+        "action": "match",
+        "activity": "match",
+        "category": "match",
+        "dst_ip": "null_or_missing",
+        "dst_port": "null_or_missing",
+        "hostname": "match",
+        "message": "match",
+        "protocol": "null_or_missing",
+        "src_ip": "match",
+        "time": "match",
+        "user": "match"
+      },
+      "fixture_id": "linux-pam-authentication-failure",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "outcome",
+        "username",
+        "source_address"
+      ],
+      "semantically_validated": true,
+      "source_family": "openssh",
+      "source_name": "linux-pam-auth-golden",
+      "source_specific_field_metrics": {
+        "optional_present": 1,
+        "optional_total": 1,
+        "optional_tp": 1,
+        "required_fields_exact": 3,
+        "required_fields_present": 3,
+        "required_fields_total": 3,
+        "tp": 3
+      },
+      "source_specific_field_results": {
+        "authentication_method": "null_or_missing",
+        "outcome": "match",
+        "service_name": "optional_match",
+        "source_address": "match",
+        "username": "match"
+      },
+      "unmapped_fields_asserted": false
+    },
+    {
+      "actual_parser": "json_native",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "mapped",
+      "expected_parser": "json_native",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 4,
+        "required_fields_present": 4,
+        "required_fields_total": 4,
+        "tp": 4
+      },
+      "field_results": {
+        "action": "null_or_missing",
+        "activity": "match",
+        "category": "match",
+        "dst_ip": "null_or_missing",
+        "dst_port": "null_or_missing",
+        "src_ip": "match",
+        "src_port": "null_or_missing",
+        "time": "null_or_missing",
+        "user": "match"
+      },
+      "fixture_id": "auth-json-login-failed",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [
+        "outcome"
+      ],
+      "semantic_requirements": [
+        "outcome",
+        "username",
+        "source_address"
+      ],
+      "semantically_validated": false,
+      "source_family": "authentication_json",
+      "source_name": "auth-app",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 2,
+        "required_fields_present": 2,
+        "required_fields_total": 2,
+        "tp": 2
+      },
+      "source_specific_field_results": {
+        "outcome": "intentionally_unsupported",
+        "source_address": "match",
+        "username": "match"
+      },
+      "unmapped_fields_asserted": false
+    },
+    {
+      "actual_parser": "json_native",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "json_native",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 4,
+        "required_fields_present": 4,
+        "required_fields_total": 4,
+        "tp": 4
+      },
+      "field_results": {
+        "action": "null_or_missing",
+        "activity": "match",
+        "category": "match",
+        "dst_ip": "null_or_missing",
+        "dst_port": "null_or_missing",
+        "src_ip": "match",
+        "src_port": "null_or_missing",
+        "time": "null_or_missing",
+        "user": "match"
+      },
+      "fixture_id": "auth-json-success-explicit",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "outcome",
+        "username",
+        "source_address"
+      ],
+      "semantically_validated": true,
+      "source_family": "authentication_json",
+      "source_name": "auth-app",
+      "source_specific_field_metrics": {
+        "optional_present": 2,
+        "optional_total": 2,
+        "optional_tp": 2,
+        "required_fields_exact": 3,
+        "required_fields_present": 3,
+        "required_fields_total": 3,
+        "tp": 3
+      },
+      "source_specific_field_results": {
+        "authentication_method": "optional_match",
+        "outcome": "match",
+        "service_name": "optional_match",
+        "source_address": "match",
+        "username": "match"
+      },
+      "unmapped_fields_asserted": true
+    },
+    {
+      "actual_parser": "json_native",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "json_native",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 4,
+        "required_fields_present": 4,
+        "required_fields_total": 4,
+        "tp": 4
+      },
+      "field_results": {
+        "action": "null_or_missing",
+        "activity": "match",
+        "category": "match",
+        "dst_ip": "null_or_missing",
+        "dst_port": "null_or_missing",
+        "src_ip": "match",
+        "src_port": "null_or_missing",
+        "time": "null_or_missing",
+        "user": "match"
+      },
+      "fixture_id": "auth-json-failure-explicit",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "outcome",
+        "username",
+        "source_address"
+      ],
+      "semantically_validated": true,
+      "source_family": "authentication_json",
+      "source_name": "auth-app",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 3,
+        "required_fields_present": 3,
+        "required_fields_total": 3,
+        "tp": 3
+      },
+      "source_specific_field_results": {
+        "authentication_method": "null_or_missing",
+        "outcome": "match",
+        "service_name": "null_or_missing",
+        "source_address": "match",
+        "username": "match"
+      },
+      "unmapped_fields_asserted": false
+    },
+    {
+      "actual_parser": "json_native",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "mapped",
+      "expected_parser": "json_native",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 4,
+        "required_fields_present": 4,
+        "required_fields_total": 4,
+        "tp": 4
+      },
+      "field_results": {
+        "action": "null_or_missing",
+        "activity": "match",
+        "category": "match",
+        "dst_ip": "null_or_missing",
+        "dst_port": "null_or_missing",
+        "src_ip": "match",
+        "src_port": "null_or_missing",
+        "time": "null_or_missing",
+        "user": "match"
+      },
+      "fixture_id": "auth-json-unsupported-outcome",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [
+        "outcome"
+      ],
+      "semantic_requirements": [
+        "outcome",
+        "username",
+        "source_address"
+      ],
+      "semantically_validated": false,
+      "source_family": "authentication_json",
+      "source_name": "auth-app",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 2,
+        "required_fields_present": 2,
+        "required_fields_total": 2,
+        "tp": 2
+      },
+      "source_specific_field_results": {
+        "outcome": "intentionally_unsupported",
+        "source_address": "match",
+        "username": "match"
+      },
+      "unmapped_fields_asserted": true
+    },
+    {
+      "actual_parser": "csv_native",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "csv_native",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 5,
+        "required_fields_present": 5,
+        "required_fields_total": 5,
+        "tp": 5
+      },
+      "field_results": {
+        "action": "null_or_missing",
+        "activity": "match",
+        "category": "match",
+        "dst_ip": "null_or_missing",
+        "dst_port": "null_or_missing",
+        "hostname": "match",
+        "protocol": "null_or_missing",
+        "src_ip": "match",
+        "src_port": "null_or_missing",
+        "time": "match",
+        "user": "null_or_missing"
+      },
+      "fixture_id": "firewall-csv-blocked",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "disposition",
+        "source_address"
+      ],
+      "semantically_validated": true,
+      "source_family": "firewall_csv",
+      "source_name": "csv-source",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 2,
+        "required_fields_present": 2,
+        "required_fields_total": 2,
+        "tp": 2
+      },
+      "source_specific_field_results": {
+        "disposition": "match",
+        "source_address": "match"
+      },
+      "unmapped_fields_asserted": false
+    },
+    {
+      "actual_parser": "zeek",
+      "actual_quality": "parsed",
+      "control_record": true,
+      "evaluation_state": "parsed",
+      "expected_parser": "zeek",
+      "expected_quality": "parsed",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 0,
+        "required_fields_present": 0,
+        "required_fields_total": 0,
+        "tp": 0
+      },
+      "field_results": {},
+      "fixture_id": "zeek-conn-fields-header",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [
+        "originator_ip",
+        "responder_ip",
+        "transport_protocol"
+      ],
+      "semantic_missing_extractions": [
+        "originator_ip",
+        "responder_ip",
+        "transport_protocol"
+      ],
+      "semantic_requirements": [
+        "originator_ip",
+        "responder_ip",
+        "transport_protocol"
+      ],
+      "semantically_validated": false,
+      "source_family": "zeek_conn",
+      "source_name": "golden-zeek-conn",
+      "source_specific_field_metrics": {},
+      "source_specific_field_results": {},
+      "unmapped_fields_asserted": false
+    },
+    {
+      "actual_parser": "zeek",
+      "actual_quality": "parsed",
+      "control_record": true,
+      "evaluation_state": "parsed",
+      "expected_parser": "zeek",
+      "expected_quality": "parsed",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 0,
+        "required_fields_present": 0,
+        "required_fields_total": 0,
+        "tp": 0
+      },
+      "field_results": {},
+      "fixture_id": "zeek-conn-types-header",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [
+        "originator_ip",
+        "responder_ip",
+        "transport_protocol"
+      ],
+      "semantic_missing_extractions": [
+        "originator_ip",
+        "responder_ip",
+        "transport_protocol"
+      ],
+      "semantic_requirements": [
+        "originator_ip",
+        "responder_ip",
+        "transport_protocol"
+      ],
+      "semantically_validated": false,
+      "source_family": "zeek_conn",
+      "source_name": "golden-zeek-conn",
+      "source_specific_field_metrics": {},
+      "source_specific_field_results": {},
+      "unmapped_fields_asserted": false
+    },
+    {
+      "actual_parser": "zeek_conn",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "zeek_conn",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 7,
+        "required_fields_present": 7,
+        "required_fields_total": 7,
+        "tp": 7
+      },
+      "field_results": {
+        "action": "null_or_missing",
+        "activity": "null_or_missing",
+        "category": "match",
+        "dst_ip": "match",
+        "dst_port": "match",
+        "message": "null_or_missing",
+        "protocol": "match",
+        "src_ip": "match",
+        "src_port": "match",
+        "time": "match",
+        "user": "null_or_missing"
+      },
+      "fixture_id": "zeek-conn-tcp",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "originator_ip",
+        "responder_ip",
+        "transport_protocol"
+      ],
+      "semantically_validated": true,
+      "source_family": "zeek_conn",
+      "source_name": "golden-zeek-conn",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 3,
+        "required_fields_present": 3,
+        "required_fields_total": 3,
+        "tp": 3
+      },
+      "source_specific_field_results": {
+        "originator_ip": "match",
+        "responder_ip": "match",
+        "transport_protocol": "match"
+      },
+      "unmapped_fields_asserted": true
+    },
+    {
+      "actual_parser": "zeek",
+      "actual_quality": "parsed",
+      "control_record": true,
+      "evaluation_state": "parsed",
+      "expected_parser": "zeek",
+      "expected_quality": "parsed",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 0,
+        "required_fields_present": 0,
+        "required_fields_total": 0,
+        "tp": 0
+      },
+      "field_results": {},
+      "fixture_id": "zeek-dns-fields-header",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [
+        "query_name",
+        "query_type",
+        "response_code"
+      ],
+      "semantic_missing_extractions": [
+        "query_name",
+        "query_type",
+        "response_code"
+      ],
+      "semantic_requirements": [
+        "query_name",
+        "query_type",
+        "response_code"
+      ],
+      "semantically_validated": false,
+      "source_family": "dns_zeek",
+      "source_name": "golden-zeek-dns",
+      "source_specific_field_metrics": {},
+      "source_specific_field_results": {},
+      "unmapped_fields_asserted": false
+    },
+    {
+      "actual_parser": "zeek",
+      "actual_quality": "parsed",
+      "control_record": true,
+      "evaluation_state": "parsed",
+      "expected_parser": "zeek",
+      "expected_quality": "parsed",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 0,
+        "required_fields_present": 0,
+        "required_fields_total": 0,
+        "tp": 0
+      },
+      "field_results": {},
+      "fixture_id": "zeek-dns-types-header",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [
+        "query_name",
+        "query_type",
+        "response_code"
+      ],
+      "semantic_missing_extractions": [
+        "query_name",
+        "query_type",
+        "response_code"
+      ],
+      "semantic_requirements": [
+        "query_name",
+        "query_type",
+        "response_code"
+      ],
+      "semantically_validated": false,
+      "source_family": "dns_zeek",
+      "source_name": "golden-zeek-dns",
+      "source_specific_field_metrics": {},
+      "source_specific_field_results": {},
+      "unmapped_fields_asserted": false
+    },
+    {
+      "actual_parser": "zeek_conn",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "zeek_conn",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 7,
+        "required_fields_present": 7,
+        "required_fields_total": 7,
+        "tp": 7
+      },
+      "field_results": {
+        "action": "null_or_missing",
+        "activity": "null_or_missing",
+        "category": "match",
+        "dst_ip": "match",
+        "dst_port": "match",
+        "message": "null_or_missing",
+        "protocol": "match",
+        "src_ip": "match",
+        "src_port": "match",
+        "time": "match",
+        "user": "null_or_missing"
+      },
+      "fixture_id": "zeek-dns-query",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "query_name",
+        "query_type",
+        "response_code"
+      ],
+      "semantically_validated": true,
+      "source_family": "dns_zeek",
+      "source_name": "golden-zeek-dns",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 3,
+        "required_fields_present": 3,
+        "required_fields_total": 3,
+        "tp": 3
+      },
+      "source_specific_field_results": {
+        "query_name": "match",
+        "query_type": "match",
+        "response_code": "match"
+      },
+      "unmapped_fields_asserted": true
+    },
+    {
+      "actual_parser": "zeek_conn",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "zeek_conn",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 7,
+        "required_fields_present": 7,
+        "required_fields_total": 7,
+        "tp": 7
+      },
+      "field_results": {
+        "action": "null_or_missing",
+        "activity": "null_or_missing",
+        "category": "match",
+        "dst_ip": "match",
+        "dst_port": "match",
+        "message": "null_or_missing",
+        "protocol": "match",
+        "src_ip": "match",
+        "src_port": "match",
+        "time": "match",
+        "user": "null_or_missing"
+      },
+      "fixture_id": "zeek-dns-nxdomain",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "query_name",
+        "query_type",
+        "response_code"
+      ],
+      "semantically_validated": true,
+      "source_family": "dns_zeek",
+      "source_name": "golden-zeek-dns",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 3,
+        "required_fields_present": 3,
+        "required_fields_total": 3,
+        "tp": 3
+      },
+      "source_specific_field_results": {
+        "query_name": "match",
+        "query_type": "match",
+        "response_code": "match"
+      },
+      "unmapped_fields_asserted": true
+    },
+    {
+      "actual_parser": "zeek_conn",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "zeek_conn",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 7,
+        "required_fields_present": 7,
+        "required_fields_total": 7,
+        "tp": 7
+      },
+      "field_results": {
+        "action": "null_or_missing",
+        "activity": "null_or_missing",
+        "category": "match",
+        "dst_ip": "match",
+        "dst_port": "match",
+        "message": "null_or_missing",
+        "protocol": "match",
+        "src_ip": "match",
+        "src_port": "match",
+        "time": "match",
+        "user": "null_or_missing"
+      },
+      "fixture_id": "zeek-dns-multiple-answers-ipv6",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "query_name",
+        "query_type",
+        "response_code"
+      ],
+      "semantically_validated": true,
+      "source_family": "dns_zeek",
+      "source_name": "golden-zeek-dns",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 3,
+        "required_fields_present": 3,
+        "required_fields_total": 3,
+        "tp": 3
+      },
+      "source_specific_field_results": {
+        "query_name": "match",
+        "query_type": "match",
+        "response_code": "match"
+      },
+      "unmapped_fields_asserted": true
+    },
+    {
+      "actual_parser": "zeek_conn",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "zeek_conn",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 7,
+        "required_fields_present": 7,
+        "required_fields_total": 7,
+        "tp": 7
+      },
+      "field_results": {
+        "action": "null_or_missing",
+        "activity": "null_or_missing",
+        "category": "match",
+        "dst_ip": "match",
+        "dst_port": "match",
+        "message": "null_or_missing",
+        "protocol": "match",
+        "src_ip": "match",
+        "src_port": "match",
+        "time": "match",
+        "user": "null_or_missing"
+      },
+      "fixture_id": "zeek-dns-missing-optional",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "query_name",
+        "query_type",
+        "response_code"
+      ],
+      "semantically_validated": true,
+      "source_family": "dns_zeek",
+      "source_name": "golden-zeek-dns",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 3,
+        "required_fields_present": 3,
+        "required_fields_total": 3,
+        "tp": 3
+      },
+      "source_specific_field_results": {
+        "query_name": "match",
+        "query_type": "match",
+        "response_code": "match"
+      },
+      "unmapped_fields_asserted": true
+    },
+    {
+      "actual_parser": "zeek_conn",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "mapped",
+      "expected_parser": "zeek_conn",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 7,
+        "required_fields_present": 7,
+        "required_fields_total": 7,
+        "tp": 7
+      },
+      "field_results": {
+        "action": "null_or_missing",
+        "activity": "null_or_missing",
+        "category": "match",
+        "dst_ip": "match",
+        "dst_port": "match",
+        "message": "null_or_missing",
+        "protocol": "match",
+        "src_ip": "match",
+        "src_port": "match",
+        "time": "match",
+        "user": "null_or_missing"
+      },
+      "fixture_id": "zeek-dns-empty-query",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [
+        "query_name"
+      ],
+      "semantic_requirements": [
+        "query_name",
+        "query_type",
+        "response_code"
+      ],
+      "semantically_validated": false,
+      "source_family": "dns_zeek",
+      "source_name": "golden-zeek-dns",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 3,
+        "required_fields_present": 3,
+        "required_fields_total": 3,
+        "tp": 3
+      },
+      "source_specific_field_results": {
+        "query_name": "match",
+        "query_type": "match",
+        "response_code": "match"
+      },
+      "unmapped_fields_asserted": true
+    },
+    {
+      "actual_parser": "zeek_conn",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "mapped",
+      "expected_parser": "zeek_conn",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 7,
+        "required_fields_present": 7,
+        "required_fields_total": 7,
+        "tp": 7
+      },
+      "field_results": {
+        "action": "null_or_missing",
+        "activity": "null_or_missing",
+        "category": "match",
+        "dst_ip": "match",
+        "dst_port": "match",
+        "message": "null_or_missing",
+        "protocol": "match",
+        "src_ip": "match",
+        "src_port": "match",
+        "time": "match",
+        "user": "null_or_missing"
+      },
+      "fixture_id": "zeek-dns-incomplete-response",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [
+        "response_code"
+      ],
+      "semantic_requirements": [
+        "query_name",
+        "query_type",
+        "response_code"
+      ],
+      "semantically_validated": false,
+      "source_family": "dns_zeek",
+      "source_name": "golden-zeek-dns",
+      "source_specific_field_metrics": {
+        "fn": 1,
+        "optional_total": 0,
+        "required_fields_exact": 2,
+        "required_fields_present": 2,
+        "required_fields_total": 3,
+        "tp": 2
+      },
+      "source_specific_field_results": {
+        "query_name": "match",
+        "query_type": "match",
+        "response_code": "required_expected_null"
+      },
+      "unmapped_fields_asserted": true
+    },
+    {
+      "actual_parser": "json_native",
+      "actual_quality": "parsed_unmapped",
+      "control_record": false,
+      "evaluation_state": "parsed_unmapped",
+      "expected_parser": "json_native",
+      "expected_quality": "parsed_unmapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 0,
+        "required_fields_present": 0,
+        "required_fields_total": 0,
+        "tp": 0
+      },
+      "field_results": {
+        "src_port": "invalid_value_not_mapped",
+        "time": "null_or_missing"
+      },
+      "fixture_id": "json-invalid-common-aliases",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [],
+      "semantically_validated": false,
+      "source_family": "json_generic_invalid",
+      "source_name": "generic-json-golden",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 0,
+        "required_fields_present": 0,
+        "required_fields_total": 0
+      },
+      "source_specific_field_results": {},
+      "unmapped_fields_asserted": true
+    },
+    {
+      "actual_parser": "drain3",
+      "actual_quality": "parsed_unmapped",
+      "control_record": false,
+      "evaluation_state": "parsed_unmapped",
+      "expected_parser": "drain3",
+      "expected_quality": "parsed_unmapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 0,
+        "required_fields_present": 0,
+        "required_fields_total": 0,
+        "tp": 0
+      },
+      "field_results": {},
+      "fixture_id": "drain3-template-is-not-mapped",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [],
+      "semantically_validated": false,
+      "source_family": "drain3_fallback",
+      "source_name": "quality-drain3",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 0,
+        "required_fields_present": 0,
+        "required_fields_total": 0
+      },
+      "source_specific_field_results": {},
+      "unmapped_fields_asserted": false
+    },
+    {
+      "actual_parser": "http_access_native",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "http_access_native",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 5,
+        "required_fields_present": 5,
+        "required_fields_total": 5,
+        "tp": 5
+      },
+      "field_results": {
+        "activity": "match",
+        "category": "match",
+        "message": "match",
+        "src_ip": "match",
+        "time": "match"
+      },
+      "fixture_id": "nginx-combined-get",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "method",
+        "request_uri",
+        "status_code",
+        "response_bytes"
+      ],
+      "semantically_validated": true,
+      "source_family": "http_access",
+      "source_name": "nginx-access",
+      "source_specific_field_metrics": {
+        "optional_present": 3,
+        "optional_total": 3,
+        "optional_tp": 3,
+        "required_fields_exact": 4,
+        "required_fields_present": 4,
+        "required_fields_total": 4,
+        "tp": 4
+      },
+      "source_specific_field_results": {
+        "method": "match",
+        "protocol_version": "optional_match",
+        "referrer": "optional_match",
+        "request_uri": "match",
+        "response_bytes": "match",
+        "status_code": "match",
+        "user_agent": "optional_match"
+      },
+      "unmapped_fields_asserted": true
+    },
+    {
+      "actual_parser": "http_access_native",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "http_access_native",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 5,
+        "required_fields_present": 5,
+        "required_fields_total": 5,
+        "tp": 5
+      },
+      "field_results": {
+        "activity": "match",
+        "category": "match",
+        "message": "match",
+        "src_ip": "match",
+        "time": "match"
+      },
+      "fixture_id": "nginx-common-ipv6",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "method",
+        "request_uri",
+        "status_code",
+        "response_bytes"
+      ],
+      "semantically_validated": true,
+      "source_family": "http_access",
+      "source_name": "nginx-access",
+      "source_specific_field_metrics": {
+        "optional_present": 1,
+        "optional_total": 1,
+        "optional_tp": 1,
+        "required_fields_exact": 4,
+        "required_fields_present": 4,
+        "required_fields_total": 4,
+        "tp": 4
+      },
+      "source_specific_field_results": {
+        "method": "match",
+        "protocol_version": "optional_match",
+        "referrer": "expected_null",
+        "request_uri": "match",
+        "response_bytes": "match",
+        "status_code": "match",
+        "user_agent": "expected_null"
+      },
+      "unmapped_fields_asserted": true
+    },
+    {
+      "actual_parser": "http_access_native",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "http_access_native",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 5,
+        "required_fields_present": 5,
+        "required_fields_total": 5,
+        "tp": 5
+      },
+      "field_results": {
+        "activity": "match",
+        "category": "match",
+        "message": "match",
+        "src_ip": "match",
+        "time": "match"
+      },
+      "fixture_id": "apache-combined-spaces-and-escapes",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "method",
+        "request_uri",
+        "status_code",
+        "response_bytes"
+      ],
+      "semantically_validated": true,
+      "source_family": "http_access",
+      "source_name": "apache-access",
+      "source_specific_field_metrics": {
+        "optional_present": 3,
+        "optional_total": 3,
+        "optional_tp": 3,
+        "required_fields_exact": 4,
+        "required_fields_present": 4,
+        "required_fields_total": 4,
+        "tp": 4
+      },
+      "source_specific_field_results": {
+        "method": "match",
+        "protocol_version": "optional_match",
+        "referrer": "optional_match",
+        "request_uri": "match",
+        "response_bytes": "match",
+        "status_code": "match",
+        "user_agent": "optional_match"
+      },
+      "unmapped_fields_asserted": true
+    },
+    {
+      "actual_parser": "http_access_native",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "http_access_native",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 5,
+        "required_fields_present": 5,
+        "required_fields_total": 5,
+        "tp": 5
+      },
+      "field_results": {
+        "activity": "match",
+        "category": "match",
+        "message": "match",
+        "src_ip": "match",
+        "time": "match"
+      },
+      "fixture_id": "apache-common-missing-response-size",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "method",
+        "request_uri",
+        "status_code",
+        "response_bytes"
+      ],
+      "semantically_validated": true,
+      "source_family": "http_access",
+      "source_name": "apache-access",
+      "source_specific_field_metrics": {
+        "fn": 1,
+        "optional_present": 1,
+        "optional_total": 1,
+        "optional_tp": 1,
+        "required_fields_exact": 3,
+        "required_fields_present": 3,
+        "required_fields_total": 4,
+        "tp": 3
+      },
+      "source_specific_field_results": {
+        "method": "match",
+        "protocol_version": "optional_match",
+        "referrer": "expected_null",
+        "request_uri": "match",
+        "response_bytes": "required_expected_null",
+        "status_code": "match",
+        "user_agent": "expected_null"
+      },
+      "unmapped_fields_asserted": true
+    },
+    {
+      "actual_parser": "drain3",
+      "actual_quality": "parsed_unmapped",
+      "control_record": false,
+      "evaluation_state": "parsed_unmapped",
+      "expected_parser": "drain3",
+      "expected_quality": "parsed_unmapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 0,
+        "required_fields_present": 0,
+        "required_fields_total": 0,
+        "tp": 0
+      },
+      "field_results": {},
+      "fixture_id": "malformed-http-access-quote",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [],
+      "semantically_validated": false,
+      "source_family": "drain3_fallback",
+      "source_name": "malformed-http-access",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 0,
+        "required_fields_present": 0,
+        "required_fields_total": 0
+      },
+      "source_specific_field_results": {},
+      "unmapped_fields_asserted": false
+    },
+    {
+      "actual_parser": "drain3",
+      "actual_quality": "parsed_unmapped",
+      "control_record": false,
+      "evaluation_state": "parsed_unmapped",
+      "expected_parser": "drain3",
+      "expected_quality": "parsed_unmapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 0,
+        "required_fields_present": 0,
+        "required_fields_total": 0,
+        "tp": 0
+      },
+      "field_results": {},
+      "fixture_id": "malformed-http-access-status",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [],
+      "semantically_validated": false,
+      "source_family": "drain3_fallback",
+      "source_name": "malformed-http-access-status",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 0,
+        "required_fields_present": 0,
+        "required_fields_total": 0
+      },
+      "source_specific_field_results": {},
+      "unmapped_fields_asserted": false
+    },
+    {
+      "actual_parser": "windows_event_xml_native",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "windows_event_xml_native",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 4,
+        "required_fields_present": 4,
+        "required_fields_total": 4,
+        "tp": 4
+      },
+      "field_results": {
+        "category": "match",
+        "hostname": "match",
+        "severity_id": "match",
+        "time": "match"
+      },
+      "fixture_id": "windows-security-4624",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "event_id",
+        "provider",
+        "computer",
+        "event_data.LogonType",
+        "event_data.TargetUserName"
+      ],
+      "semantically_validated": true,
+      "source_family": "windows_event_xml",
+      "source_name": "windows-security",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 5,
+        "required_fields_present": 5,
+        "required_fields_total": 5,
+        "tp": 5
+      },
+      "source_specific_field_results": {
+        "computer": "match",
+        "event_data.LogonType": "match",
+        "event_data.TargetUserName": "match",
+        "event_id": "match",
+        "provider": "match"
+      },
+      "unmapped_fields_asserted": false
+    },
+    {
+      "actual_parser": "windows_event_xml_native",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "windows_event_xml_native",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 4,
+        "required_fields_present": 4,
+        "required_fields_total": 4,
+        "tp": 4
+      },
+      "field_results": {
+        "category": "match",
+        "hostname": "match",
+        "severity_id": "match",
+        "time": "match"
+      },
+      "fixture_id": "windows-security-4625",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "event_id",
+        "provider",
+        "computer",
+        "event_data.FailureReason",
+        "event_data.TargetUserName"
+      ],
+      "semantically_validated": true,
+      "source_family": "windows_event_xml",
+      "source_name": "windows-security",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 5,
+        "required_fields_present": 5,
+        "required_fields_total": 5,
+        "tp": 5
+      },
+      "source_specific_field_results": {
+        "computer": "match",
+        "event_data.FailureReason": "match",
+        "event_data.TargetUserName": "match",
+        "event_id": "match",
+        "provider": "match"
+      },
+      "unmapped_fields_asserted": false
+    },
+    {
+      "actual_parser": "windows_event_xml_native",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "windows_event_xml_native",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 4,
+        "required_fields_present": 4,
+        "required_fields_total": 4,
+        "tp": 4
+      },
+      "field_results": {
+        "category": "match",
+        "hostname": "match",
+        "severity_id": "match",
+        "time": "match"
+      },
+      "fixture_id": "windows-system-kernel-general",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "event_id",
+        "provider",
+        "computer",
+        "event_data.BootType"
+      ],
+      "semantically_validated": true,
+      "source_family": "windows_event_xml",
+      "source_name": "windows-system",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 4,
+        "required_fields_present": 4,
+        "required_fields_total": 4,
+        "tp": 4
+      },
+      "source_specific_field_results": {
+        "computer": "match",
+        "event_data.BootType": "match",
+        "event_id": "match",
+        "provider": "match"
+      },
+      "unmapped_fields_asserted": false
+    },
+    {
+      "actual_parser": "windows_event_xml_native",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "windows_event_xml_native",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 4,
+        "required_fields_present": 4,
+        "required_fields_total": 4,
+        "tp": 4
+      },
+      "field_results": {
+        "category": "match",
+        "hostname": "match",
+        "severity_id": "match",
+        "time": "match"
+      },
+      "fixture_id": "windows-namespaced-extension",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "event_id",
+        "provider",
+        "computer",
+        "event_data.ServiceName"
+      ],
+      "semantically_validated": true,
+      "source_family": "windows_event_xml",
+      "source_name": "windows-system",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 4,
+        "required_fields_present": 4,
+        "required_fields_total": 4,
+        "tp": 4
+      },
+      "source_specific_field_results": {
+        "computer": "match",
+        "event_data.ServiceName": "match",
+        "event_id": "match",
+        "provider": "match"
+      },
+      "unmapped_fields_asserted": false
+    },
+    {
+      "actual_parser": "windows_event_xml_native",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "windows_event_xml_native",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 2,
+        "required_fields_present": 2,
+        "required_fields_total": 2,
+        "tp": 2
+      },
+      "field_results": {
+        "category": "match",
+        "hostname": "match",
+        "time": "null_or_missing"
+      },
+      "fixture_id": "windows-event-missing-optional-elements",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "event_id",
+        "provider",
+        "computer",
+        "event_data.ExceptionCode"
+      ],
+      "semantically_validated": true,
+      "source_family": "windows_event_xml",
+      "source_name": "windows-system",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 4,
+        "required_fields_present": 4,
+        "required_fields_total": 4,
+        "tp": 4
+      },
+      "source_specific_field_results": {
+        "computer": "match",
+        "event_data.ExceptionCode": "match",
+        "event_id": "match",
+        "provider": "match"
+      },
+      "unmapped_fields_asserted": false
+    },
+    {
+      "actual_parser": "windows_event_xml_native",
+      "actual_quality": "mapped",
+      "control_record": false,
+      "evaluation_state": "semantically_validated",
+      "expected_parser": "windows_event_xml_native",
+      "expected_quality": "mapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 3,
+        "required_fields_present": 3,
+        "required_fields_total": 3,
+        "tp": 3
+      },
+      "field_results": {
+        "category": "match",
+        "hostname": "match",
+        "severity_id": "match",
+        "time": "null_or_missing"
+      },
+      "fixture_id": "windows-event-empty-data-value",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [
+        "event_id",
+        "provider",
+        "computer",
+        "event_data.EmptyValue"
+      ],
+      "semantically_validated": true,
+      "source_family": "windows_event_xml",
+      "source_name": "windows-system",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 4,
+        "required_fields_present": 4,
+        "required_fields_total": 4,
+        "tp": 4
+      },
+      "source_specific_field_results": {
+        "computer": "match",
+        "event_data.EmptyValue": "match",
+        "event_id": "match",
+        "provider": "match"
+      },
+      "unmapped_fields_asserted": false
+    },
+    {
+      "actual_parser": "drain3",
+      "actual_quality": "parsed_unmapped",
+      "control_record": false,
+      "evaluation_state": "parsed_unmapped",
+      "expected_parser": "drain3",
+      "expected_quality": "parsed_unmapped",
+      "expected_unmapped_preserved": true,
+      "field_metrics": {
+        "fn": 0,
+        "fp": 0,
+        "optional_fp": 0,
+        "optional_present": 0,
+        "optional_total": 0,
+        "optional_tp": 0,
+        "required_fields_exact": 0,
+        "required_fields_present": 0,
+        "required_fields_total": 0,
+        "tp": 0
+      },
+      "field_results": {},
+      "fixture_id": "malformed-windows-xml-fallback",
+      "parser_match": true,
+      "passed": true,
+      "quality_match": true,
+      "raw_payload_preserved": true,
+      "semantic_missing_assertions": [],
+      "semantic_missing_extractions": [],
+      "semantic_requirements": [],
+      "semantically_validated": false,
+      "source_family": "drain3_fallback",
+      "source_name": "malformed-windows-xml",
+      "source_specific_field_metrics": {
+        "optional_total": 0,
+        "required_fields_exact": 0,
+        "required_fields_present": 0,
+        "required_fields_total": 0
+      },
+      "source_specific_field_results": {},
+      "unmapped_fields_asserted": false
+    }
+  ],
+  "report_version": "2.0",
+  "semantic_requirements": {
+    "authentication_json": [
+      "outcome",
+      "username",
+      "source_address"
+    ],
+    "dns_zeek": [
+      "query_name",
+      "query_type",
+      "response_code"
+    ],
+    "drain3_fallback": [],
+    "firewall_csv": [
+      "disposition",
+      "source_address"
+    ],
+    "http_access": [
+      "method",
+      "request_uri",
+      "status_code",
+      "response_bytes"
+    ],
+    "json_generic_invalid": [],
+    "linux_syslog": [
+      "process"
+    ],
+    "openssh": [
+      "outcome",
+      "username",
+      "source_address"
+    ],
+    "windows_event_xml": [
+      "event_id",
+      "provider",
+      "computer",
+      "event_data.*"
+    ],
+    "zeek_conn": [
+      "originator_ip",
+      "responder_ip",
+      "transport_protocol"
+    ]
+  },
+  "source_specific_field_metrics": {
+    "evaluated_records": 32,
+    "exact_field_value_accuracy": 1.0,
+    "field_coverage": 0.977273,
+    "fixtures": 36,
+    "fn": 2,
+    "fp": 0,
+    "optional_field_accuracy": 1.0,
+    "optional_field_coverage": 1.0,
+    "optional_fields_exact": 16,
+    "optional_fields_incorrect": 0,
+    "optional_fields_present": 16,
+    "optional_fields_total": 16,
+    "precision": 1.0,
+    "recall": 0.977273,
+    "tp": 86
+  },
+  "summary": {
+    "controls_excluded_from_field_metrics": 4,
+    "evaluated_records": 32,
+    "exact_field_value_accuracy": 1.0,
+    "expected_unmapped_fixtures": 14,
+    "expected_unmapped_preservation_accuracy": 1.0,
+    "expected_unmapped_preserved": 14,
+    "failed_fixtures": 0,
+    "field_coverage": 1.0,
+    "fixtures": 36,
+    "fn": 0,
+    "fp": 0,
+    "optional_field_accuracy": null,
+    "optional_field_coverage": 0.0,
+    "optional_fields_exact": 0,
+    "optional_fields_incorrect": 0,
+    "optional_fields_present": 0,
+    "optional_fields_total": 1,
+    "parser_identification_accuracy": 1.0,
+    "parser_matches": 36,
+    "precision": 1.0,
+    "quality_matches": 36,
+    "raw_payload_preservation_accuracy": 1.0,
+    "raw_payloads_preserved": 36,
+    "recall": 1.0,
+    "semantically_validated": 23,
+    "tp": 151
+  }
+}
